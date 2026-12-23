@@ -4,6 +4,7 @@ import { type Entry, normalizeScores } from "./scoring"
 export type PlayerOption = {
   _id: string
   name: string
+  imageUrl?: string
   recentGames: number
 }
 
@@ -25,6 +26,7 @@ const draftId = (id: string) => `drafts.${id}`
 const PLAYERS_QUERY = `*[_type == "player" && !(_id in path("drafts.**"))]{
   _id,
   "name": coalesce(name, "Uten navn"),
+  "imageUrl": mainRepresentation.asset->url + "?w=96&h=96&fit=crop",
   "recentGames": count(*[_type == "match" && references(^._id) && gameStart > $since])
 } | order(recentGames desc, name asc)`
 
@@ -45,7 +47,8 @@ const MATCH_QUERY = `*[_id == $id][0]{
     isWinner,
     score,
     "playerId": player._ref,
-    "name": coalesce(player->name, "Ukjent")
+    "name": coalesce(player->name, "Ukjent"),
+    "imageUrl": player->mainRepresentation.asset->url + "?w=96&h=96&fit=crop"
   }
 }`
 
@@ -70,7 +73,17 @@ function toStoredResults(entries: readonly Entry[]): StoredResult[] {
 export function fetchPlayers(client: SanityClient): Promise<PlayerOption[]> {
   // Players who played in the last 90 days are listed first.
   const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString()
-  return client.fetch(PLAYERS_QUERY, { since })
+  return client
+    .fetch<(Omit<PlayerOption, "imageUrl"> & { imageUrl: string | null })[]>(
+      PLAYERS_QUERY,
+      { since },
+    )
+    .then((players) =>
+      players.map((player) => ({
+        ...player,
+        imageUrl: player.imageUrl ?? undefined,
+      })),
+    )
 }
 
 export function fetchTournaments(
@@ -159,6 +172,7 @@ export async function loadMatch(
       score?: number[]
       playerId?: string
       name: string
+      imageUrl?: string
     }[]
   } | null = await client.fetch(MATCH_QUERY, { id: draftId(id) })
 
@@ -172,6 +186,7 @@ export async function loadMatch(
       .map((result) => ({
         playerId: result.playerId as string,
         name: result.name,
+        imageUrl: result.imageUrl ?? undefined,
         scores: normalizeScores(result.score),
         isWinner: result.isWinner === true,
       })),

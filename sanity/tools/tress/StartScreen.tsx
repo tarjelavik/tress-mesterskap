@@ -1,5 +1,17 @@
 import AddIcon from "@sanity/icons/Add"
-import { Button, Card, Flex, Spinner, Stack, Text, TextInput } from "@sanity/ui"
+import ChevronRightIcon from "@sanity/icons/ChevronRight"
+import PlayIcon from "@sanity/icons/Play"
+import {
+  Button,
+  Card,
+  Flex,
+  Grid,
+  Heading,
+  Spinner,
+  Stack,
+  Text,
+  TextInput,
+} from "@sanity/ui"
 import { useCallback, useEffect, useState } from "react"
 import {
   createDraftMatch,
@@ -12,6 +24,7 @@ import {
   type TournamentOption,
 } from "./matchStore"
 import { TournamentPicker } from "./TournamentPicker"
+import { PlayerAvatar, SectionLabel } from "./ui"
 import { useStudioClient } from "./useStudioClient"
 
 export function StartScreen({ onOpen }: { onOpen: (matchId: string) => void }) {
@@ -93,84 +106,109 @@ export function StartScreen({ onOpen }: { onOpen: (matchId: string) => void }) {
   if (!players) {
     return (
       <Flex justify="center" padding={6}>
-        {error ? <Text>{error}</Text> : <Spinner />}
+        {error ? <Text>{error}</Text> : <Spinner muted />}
       </Flex>
     )
   }
 
   return (
-    <Stack gap={5} padding={3}>
+    <Stack gap={5} padding={4}>
+      <Stack gap={3}>
+        <Heading size={2}>Ny kamp</Heading>
+        <Text size={1} muted>
+          Velg spillerne i den rekkefølgen dere spiller.
+        </Text>
+      </Stack>
+
       {drafts.length > 0 && (
         <Stack gap={3}>
-          <Text weight="semibold">Pågående kamper</Text>
+          <SectionLabel>Pågående</SectionLabel>
           {drafts.map((draft) => (
-            <Button
+            <Card
               key={draft.id}
-              mode="ghost"
-              tone="primary"
-              padding={4}
-              text={`Fortsett: ${draft.name}`}
+              as="button"
+              type="button"
+              padding={3}
+              radius={2}
+              border
+              tone="caution"
               onClick={() => onOpen(draft.id)}
-            />
+              style={{ textAlign: "left", cursor: "pointer" }}
+            >
+              <Flex align="center" justify="space-between" gap={3}>
+                <Stack gap={2}>
+                  <Text size={1} weight="semibold">
+                    Fortsett kampen
+                  </Text>
+                  <Text size={0} muted>
+                    {draft.name}
+                  </Text>
+                </Stack>
+                <Text muted>
+                  <ChevronRightIcon />
+                </Text>
+              </Flex>
+            </Card>
           ))}
         </Stack>
       )}
 
       <Stack gap={3}>
-        <Text weight="semibold">Hvem spiller?</Text>
-        <Text size={1} muted>
-          Trykk på spillerne i den rekkefølgen dere spiller. De som har spilt
-          nylig står først.
-        </Text>
-        <Flex gap={2} wrap="wrap">
+        <SectionLabel>Spillere</SectionLabel>
+        <Grid gridTemplateColumns={[1, 2]} gap={2}>
           {players.map((player) => {
             const position = selected.indexOf(player._id)
+            const isSelected = position >= 0
             return (
-              <Button
+              <Card
                 key={player._id}
-                padding={4}
-                fontSize={2}
-                mode={position >= 0 ? "default" : "ghost"}
-                tone={position >= 0 ? "primary" : "default"}
-                selected={position >= 0}
-                text={
-                  position >= 0
-                    ? `${position + 1}. ${player.name}`
-                    : player.name
-                }
+                as="button"
+                type="button"
+                padding={3}
+                radius={2}
+                border
+                tone={isSelected ? "primary" : "default"}
                 onClick={() => toggle(player._id)}
-              />
+                style={{ textAlign: "left", cursor: "pointer" }}
+              >
+                <Flex align="center" gap={3}>
+                  <PlayerAvatar name={player.name} imageUrl={player.imageUrl} />
+                  <Text size={2} weight={isSelected ? "semibold" : "regular"}>
+                    {player.name}
+                  </Text>
+                  <Flex flex={1} justify="flex-end">
+                    {isSelected && (
+                      <Text size={2} weight="bold">
+                        {position + 1}
+                      </Text>
+                    )}
+                  </Flex>
+                </Flex>
+              </Card>
             )
           })}
+        </Grid>
+        <Flex gap={2}>
+          <div style={{ flex: 1 }}>
+            <TextInput
+              fontSize={2}
+              padding={3}
+              placeholder="Ny spiller…"
+              value={newName}
+              onChange={(event) => setNewName(event.currentTarget.value)}
+              onKeyDown={(event) => event.key === "Enter" && addPlayer()}
+            />
+          </div>
+          <Button
+            icon={AddIcon}
+            mode="ghost"
+            padding={3}
+            aria-label="Legg til spiller"
+            disabled={busy || !newName.trim()}
+            onClick={addPlayer}
+          />
         </Flex>
       </Stack>
-
-      <Card padding={3} radius={2} border>
-        <Stack gap={3}>
-          <Text size={1} weight="semibold">
-            Ny spiller
-          </Text>
-          <Flex gap={2}>
-            <div style={{ flex: 1 }}>
-              <TextInput
-                fontSize={2}
-                padding={4}
-                placeholder="Navn"
-                value={newName}
-                onChange={(event) => setNewName(event.currentTarget.value)}
-                onKeyDown={(event) => event.key === "Enter" && addPlayer()}
-              />
-            </div>
-            <Button
-              icon={AddIcon}
-              padding={4}
-              text="Legg til"
-              disabled={busy || !newName.trim()}
-              onClick={addPlayer}
-            />
-          </Flex>
-        </Stack>
-      </Card>
 
       <TournamentPicker
         tournaments={tournaments}
@@ -179,16 +217,21 @@ export function StartScreen({ onOpen }: { onOpen: (matchId: string) => void }) {
       />
 
       {error && (
-        <Card padding={3} tone="critical" radius={2}>
+        <Card padding={3} tone="critical" radius={2} border>
           <Text size={1}>{error}</Text>
         </Card>
       )}
 
       <Button
-        tone="positive"
-        fontSize={3}
-        padding={5}
-        text={`Start kamp (${selected.length} spillere)`}
+        tone="primary"
+        icon={PlayIcon}
+        fontSize={2}
+        padding={4}
+        text={
+          selected.length < 2
+            ? "Velg minst to spillere"
+            : `Start kamp med ${selected.length} spillere`
+        }
         disabled={busy || selected.length < 2}
         onClick={start}
       />

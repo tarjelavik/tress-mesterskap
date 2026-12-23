@@ -12,6 +12,7 @@ export const ROUND_LABELS = [
 export type Entry = {
   playerId: string
   name: string
+  imageUrl?: string
   /** One score per round. A round that has not been played yet is 0. */
   scores: number[]
   isWinner: boolean

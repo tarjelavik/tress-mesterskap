@@ -1,5 +1,6 @@
-import { Button, Flex, Stack, Text } from "@sanity/ui"
+import { Select, Stack } from "@sanity/ui"
 import type { TournamentOption } from "./matchStore"
+import { SectionLabel } from "./ui"
 
 /** Choose which tournament a match belongs to, or none. */
 export function TournamentPicker({
@@ -17,33 +18,21 @@ export function TournamentPicker({
 
   return (
     <Stack gap={3}>
-      <Text weight="semibold">Turnering</Text>
-      <Flex gap={2} wrap="wrap">
-        <Button
-          padding={3}
-          mode={value === null ? "default" : "ghost"}
-          tone={value === null ? "primary" : "default"}
-          selected={value === null}
-          disabled={disabled}
-          text="Ingen"
-          onClick={() => onChange(null)}
-        />
-        {tournaments.map((tournament) => {
-          const selected = value === tournament._id
-          return (
-            <Button
-              key={tournament._id}
-              padding={3}
-              mode={selected ? "default" : "ghost"}
-              tone={selected ? "primary" : "default"}
-              selected={selected}
-              disabled={disabled}
-              text={tournament.name}
-              onClick={() => onChange(tournament._id)}
-            />
-          )
-        })}
-      </Flex>
+      <SectionLabel>Turnering</SectionLabel>
+      <Select
+        fontSize={2}
+        padding={3}
+        value={value ?? ""}
+        disabled={disabled}
+        onChange={(event) => onChange(event.currentTarget.value || null)}
+      >
+        <option value="">Ingen turnering</option>
+        {tournaments.map((tournament) => (
+          <option key={tournament._id} value={tournament._id}>
+            {tournament.name}
+          </option>
+        ))}
+      </Select>
     </Stack>
   )
 }
