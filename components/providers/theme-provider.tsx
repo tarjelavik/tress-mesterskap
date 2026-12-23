@@ -1,9 +1,12 @@
-'use client'
+"use client"
 
-import { ThemeProvider as NextThemesProvider } from 'next-themes'
-import { SidebarProvider } from '@/components/ui/sidebar'
+import { ThemeProvider as NextThemesProvider } from "next-themes"
+import { SidebarProvider } from "@/components/ui/sidebar"
 
-export function ThemeProvider({ children, ...props }: React.ComponentProps<typeof NextThemesProvider>) {
+export function ThemeProvider({
+  children,
+  ...props
+}: React.ComponentProps<typeof NextThemesProvider>) {
   return (
     <NextThemesProvider {...props}>
       <SidebarProvider
@@ -20,4 +23,3 @@ export function ThemeProvider({ children, ...props }: React.ComponentProps<typeo
     </NextThemesProvider>
   )
 }
-

@@ -1,20 +1,19 @@
+import { DotsVerticalIcon } from "@radix-ui/react-icons"
+import { draftMode } from "next/headers"
+import Link from "next/link"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { DotsVerticalIcon } from '@radix-ui/react-icons'
-import { draftMode } from 'next/headers'
-import Link from 'next/link'
 
 export async function UserNav() {
   const { isEnabled } = await draftMode()
-  const preview = isEnabled ? { token: process.env.SANITY_API_READ_TOKEN! } : undefined
+  const preview = isEnabled
+    ? { token: process.env.SANITY_API_READ_TOKEN! }
+    : undefined
 
   return (
     <DropdownMenu>
@@ -24,20 +23,10 @@ export async function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuGroup>
           <DropdownMenuItem>
-            {preview && (
-              <a
-                href="/api/disable-draft"
-              >
-                Stop previewing drafts
-              </a>
-            )}
+            {preview && <a href="/api/disable-draft">Stop previewing drafts</a>}
             {!preview && (
               <>
-                <a
-                  href="/api/draft"
-                >
-                  Preview drafts
-                </a>
+                <a href="/api/draft">Preview drafts</a>
               </>
             )}
           </DropdownMenuItem>

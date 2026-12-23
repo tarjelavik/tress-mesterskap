@@ -1,6 +1,6 @@
-import { NextResponse } from 'next/server'
-import { createClient } from 'next-sanity'
-import { apiVersion, dataset, projectId } from '@/sanity/env'
+import { NextResponse } from "next/server"
+import { createClient } from "next-sanity"
+import { apiVersion, dataset, projectId } from "@/sanity/env"
 
 const matchFields = `
   _id,
@@ -23,7 +23,7 @@ export async function GET() {
       dataset,
       projectId,
       useCdn: false,
-      perspective: 'raw',
+      perspective: "raw",
       token: process.env.SANITY_API_READ_TOKEN,
       ignoreBrowserTokenWarning: true,
     })
@@ -33,19 +33,18 @@ export async function GET() {
     }`
 
     const allMatches = await client.fetch(query)
-    
+
     // Filter for draft matches (those with _id starting with "drafts.")
-    const draftMatches = (allMatches || []).filter((match: any) => 
-      match._id && match._id.startsWith('drafts.')
+    const draftMatches = (allMatches || []).filter(
+      (match: any) => match._id && match._id.startsWith("drafts."),
     )
 
     return NextResponse.json({ matches: draftMatches })
   } catch (error) {
-    console.error('Error fetching draft matches:', error)
+    console.error("Error fetching draft matches:", error)
     return NextResponse.json(
-      { error: 'Failed to fetch draft matches' },
-      { status: 500 }
+      { error: "Failed to fetch draft matches" },
+      { status: 500 },
     )
   }
 }
-

@@ -1,15 +1,24 @@
-import Image from 'next/image'
-import Link from 'next/link'
-import { urlForImage } from '@/lib/sanity.image'
-import { Separator } from '@/components/ui/separator'
-import { SidebarTrigger } from '@/components/ui/sidebar'
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList } from '@/components/ui/breadcrumb'
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Users, ListOrdered, Club, SpadeIcon, TrophyIcon } from 'lucide-react'
-import { sanityFetch } from '@/sanity/lib/live'
-import { SanityLive } from '@/sanity/lib/live'
-import { defineQuery } from 'next-sanity'
-import LiveStreaming from '@/components/live-streaming'
+import { Club, ListOrdered, SpadeIcon, TrophyIcon, Users } from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
+import { defineQuery } from "next-sanity"
+import LiveStreaming from "@/components/live-streaming"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+} from "@/components/ui/breadcrumb"
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { Separator } from "@/components/ui/separator"
+import { SidebarTrigger } from "@/components/ui/sidebar"
+import { urlForImage } from "@/lib/sanity.image"
+import { SanityLive, sanityFetch } from "@/sanity/lib/live"
 
 const draftMatchesQuery = defineQuery(`
   *[_type == "match" && _id in path("drafts.*")] {
@@ -48,9 +57,11 @@ export default async function Home() {
         </div>
       </header>
       <div className="flex flex-1 flex-col gap-4 p-8 pt-0 min-w-0">
-        <Card className='col-span-2 flex flex-col justify-between rounded-lg flex-shrink-0'>
+        <Card className="col-span-2 flex flex-col justify-between rounded-lg flex-shrink-0">
           <CardHeader>
-            <CardTitle className='flex items-center gap-2 text-2xl font-bold tracking-tight'><SpadeIcon className="size-12" /> VM i tress</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+              <SpadeIcon className="size-12" /> VM i tress
+            </CardTitle>
             <CardDescription>
               Vaksdals-mesterskapet i tress, det tar aldri slutt!
             </CardDescription>
@@ -81,9 +92,7 @@ export default async function Home() {
                   <Club className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
                   <CardTitle>Spill</CardTitle>
                 </div>
-                <CardDescription>
-                  Se alle spill og resultater
-                </CardDescription>
+                <CardDescription>Se alle spill og resultater</CardDescription>
               </CardHeader>
             </Card>
           </Link>
@@ -95,9 +104,7 @@ export default async function Home() {
                   <ListOrdered className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
                   <CardTitle>Resultatliste</CardTitle>
                 </div>
-                <CardDescription>
-                  Se resultatlisten og ranking
-                </CardDescription>
+                <CardDescription>Se resultatlisten og ranking</CardDescription>
               </CardHeader>
             </Card>
           </Link>
@@ -109,23 +116,26 @@ export default async function Home() {
                   <TrophyIcon className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
                   <CardTitle>Turneringer</CardTitle>
                 </div>
-                <CardDescription>
-                  Se alle turneringer
-                </CardDescription>
+                <CardDescription>Se alle turneringer</CardDescription>
               </CardHeader>
             </Card>
           </Link>
         </div>
 
-
         <div className="flex-1 min-w-0 flex items-center justify-center bg-muted/30 rounded-lg overflow-hidden">
           <Image
-            src={urlForImage('image-669ec6af69d5b289c7812b8cb6b5b5690cf7b166-4032x3024-jpg').height(800).width(1200).fit('max').url()}
+            src={urlForImage(
+              "image-669ec6af69d5b289c7812b8cb6b5b5690cf7b166-4032x3024-jpg",
+            )
+              .height(800)
+              .width(1200)
+              .fit("max")
+              .url()}
             alt="VM i tress"
             width={800}
             height={600}
             className="object-cover w-full h-full"
-            style={{ maxHeight: '70vh' }}
+            style={{ maxHeight: "70vh" }}
             priority
           />
         </div>

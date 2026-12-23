@@ -1,5 +1,5 @@
-import { Skeleton } from "@/components/ui/skeleton"
 import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 
 export default function loading() {
   return (
@@ -28,4 +28,3 @@ export default function loading() {
     </div>
   )
 }
-

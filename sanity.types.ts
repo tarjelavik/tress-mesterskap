@@ -12,6 +12,14 @@
  * ---------------------------------------------------------------------------------
  */
 
+export declare const internalGroqTypeReferenceTo: unique symbol;
+
+type ArrayOf<T> = Array<
+  T & {
+    _key: string;
+  }
+>;
+
 // Source: schema.json
 export type PageReference = {
   _ref: string;
@@ -271,7 +279,7 @@ export type Tournament = {
   name?: string;
   start?: string;
   end?: string;
-  games?: Array<MatchReference | CupReference>;
+  games?: ArrayOf<MatchReference | CupReference>;
   mainRepresentation?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -346,6 +354,61 @@ export type Match = {
   description?: string;
 };
 
+export type SanityReleaseMetadata = {
+  _type: "sanity.releaseMetadata";
+  title?: string;
+  description?: string;
+  releaseType?: "asap" | "scheduled" | "undecided";
+  intendedPublishAt?: string;
+  cardinality?: "many" | "one";
+};
+
+export type SystemRelease = {
+  _id: string;
+  _type: "system.release";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  state?:
+    | "active"
+    | "archiving"
+    | "unarchiving"
+    | "archived"
+    | "published"
+    | "publishing"
+    | "scheduled"
+    | "scheduling";
+  error?: {
+    message?: string;
+  };
+  publishAt?: string;
+  publishedAt?: string;
+  metadata?: SanityReleaseMetadata;
+  finalDocumentStates?: Array<{
+    id?: string;
+    _key: string;
+  }>;
+  userId?: string;
+};
+
+export type MediaFolderReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "media.folder";
+};
+
+export type MediaFolder = {
+  _id: string;
+  _type: "media.folder";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  parent?: MediaFolderReference;
+};
+
 export type MediaTag = {
   _id: string;
   _type: "media.tag";
@@ -388,6 +451,7 @@ export type SanityImageMetadata = {
   palette?: SanityImagePalette;
   lqip?: string;
   blurHash?: string;
+  thumbHash?: string;
   hasAlpha?: boolean;
   isOpaque?: boolean;
 };
@@ -478,6 +542,10 @@ export type AllSanitySchemaTypes =
   | TournamentReference
   | Cup
   | Match
+  | SanityReleaseMetadata
+  | SystemRelease
+  | MediaFolderReference
+  | MediaFolder
   | MediaTag
   | SanityImagePaletteSwatch
   | SanityImagePalette
@@ -488,4 +556,71 @@ export type AllSanitySchemaTypes =
   | SanityImageAsset
   | Geopoint;
 
-export declare const internalGroqTypeReferenceTo: unique symbol;
+// Source: app/(frontend)/page.tsx
+// Variable: draftMatchesQuery
+// Query: *[_type == "match" && _id in path("drafts.*")] {    _id,    name,    gameStart,    results[]{      player->{_id, name, mainRepresentation},      isWinner,      score    }  }
+export type DraftMatchesQueryResult = Array<{
+  _id: string;
+  name: string | null;
+  gameStart: string | null;
+  results: Array<{
+    player: {
+      _id: string;
+      name: string | null;
+      mainRepresentation: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      } | null;
+    } | null;
+    isWinner: boolean | null;
+    score: Array<number> | null;
+  }> | null;
+}>;
+
+// Source: app/api/draft-matches/stream/route.ts
+// Variable: liveStreamingQuery
+// Query: *[_type == "match"] | order(gameStart desc) {    _id,  _type,  name,  gameStart,  results[]{    player->{_id, name, mainRepresentation},    isWinner,    score  },  description,  mainRepresentation}
+export type LiveStreamingQueryResult = Array<{
+  _id: string;
+  _type: "match";
+  name: string | null;
+  gameStart: string | null;
+  results: Array<{
+    player: {
+      _id: string;
+      name: string | null;
+      mainRepresentation: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      } | null;
+    } | null;
+    isWinner: boolean | null;
+    score: Array<number> | null;
+  }> | null;
+  description: string | null;
+  mainRepresentation: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+}>;
+
+// Query TypeMap
+declare global {
+  interface SanityQueries {
+    '\n  *[_type == "match" && _id in path("drafts.*")] {\n    _id,\n    name,\n    gameStart,\n    results[]{\n      player->{_id, name, mainRepresentation},\n      isWinner,\n      score\n    }\n  }': DraftMatchesQueryResult;
+    '*[_type == "match"] | order(gameStart desc) {\n  \n  _id,\n  _type,\n  name,\n  gameStart,\n  results[]{\n    player->{_id, name, mainRepresentation},\n    isWinner,\n    score\n  },\n  description,\n  mainRepresentation\n\n}': LiveStreamingQueryResult;
+  }
+}
+// Lets @sanity/client releases that predate the global registry read it too
+declare module "@sanity/client" {
+  interface SanityQueries extends globalThis.SanityQueries {}
+}

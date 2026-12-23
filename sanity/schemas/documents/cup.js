@@ -1,69 +1,66 @@
 export default {
-  name: 'cup',
-  type: 'document',
-  title: 'Cup',
+  name: "cup",
+  type: "document",
+  title: "Cup",
   initialValue: () => ({
-    name: 'Cup - ' + new Date().toLocaleString(),
+    name: "Cup - " + new Date().toLocaleString(),
   }),
   fields: [
     {
-      name: 'name',
-      type: 'string',
-      title: 'Name',
+      name: "name",
+      type: "string",
+      title: "Name",
     },
     {
-      name: 'start',
-      type: 'date',
-      title: 'Cup start'
+      name: "start",
+      type: "date",
+      title: "Cup start",
     },
     {
-      name: 'end',
-      type: 'date',
-      title: 'Cup end'
+      name: "end",
+      type: "date",
+      title: "Cup end",
     },
     {
-      name: 'rounds',
-      type: 'array',
-      of: [
-        { type: 'round' }
-      ],
+      name: "rounds",
+      type: "array",
+      of: [{ type: "round" }],
       options: {
-        modal: 'fullscreen',
+        modal: "fullscreen",
       },
     },
     {
-      name: 'mainRepresentation',
-      type: 'image',
-      title: 'Image',
-      description: 'Image of match',
+      name: "mainRepresentation",
+      type: "image",
+      title: "Image",
+      description: "Image of match",
       options: {
         hotspot: true,
       },
     },
     {
-      name: 'partOf',
-      type: 'array',
+      name: "partOf",
+      type: "array",
       of: [
         {
-          type: 'reference',
-          to: [
-            { type: 'tournament' }]
-        }
+          type: "reference",
+          to: [{ type: "tournament" }],
+        },
       ],
       options: {
-        modal: 'popover',
+        modal: "popover",
       },
     },
     {
-      name: 'description',
-      type: 'text',
-      title: 'Description',
+      name: "description",
+      type: "text",
+      title: "Description",
     },
   ],
   preview: {
     select: {
-      title: 'name',
-      media: 'mainRepresentation',
+      title: "name",
+      media: "mainRepresentation",
     },
   },
 }

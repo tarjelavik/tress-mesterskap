@@ -1,16 +1,11 @@
 "use client"
 
+import { CaretSortIcon } from "@radix-ui/react-icons"
+import { Circle } from "lucide-react"
+import Link from "next/link"
 import * as React from "react"
-import {
-  CaretSortIcon,
-} from "@radix-ui/react-icons"
-
 import { cn } from "@/components/lib/utils"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
   Command,
@@ -20,29 +15,27 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
-import {
-  Dialog,
-} from "@/components/ui/dialog"
-
+import { Dialog } from "@/components/ui/dialog"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import Link from 'next/link'
-import { urlForImage } from '@/lib/sanity.image'
-import initials from 'initials'
-import { Circle, SpadeIcon } from 'lucide-react'
+import { urlForImage } from "@/lib/sanity.image"
 
 type PopoverTriggerProps = React.ComponentPropsWithoutRef<typeof PopoverTrigger>
 
 interface PlayersSwitcherProps extends PopoverTriggerProps {
-  players: any,
-  currentPlayer: string,
-  className?: string,
+  players: any
+  currentPlayer: string
+  className?: string
 }
 
-export default function PlayerSwitcher({ players, currentPlayer, className }: PlayersSwitcherProps) {
+export default function PlayerSwitcher({
+  players,
+  currentPlayer,
+  className,
+}: PlayersSwitcherProps) {
   const [open, setOpen] = React.useState(false)
   const [showNewTeamDialog, setShowNewTeamDialog] = React.useState(false)
 
@@ -55,18 +48,41 @@ export default function PlayerSwitcher({ players, currentPlayer, className }: Pl
             role="combobox"
             aria-expanded={open}
             aria-label="Select a team"
-            className={cn("w-[250px] flex justify-start overflow-x-clip", className)}
+            className={cn(
+              "w-[250px] flex justify-start overflow-x-clip",
+              className,
+            )}
           >
             <Avatar className="mr-2 h-5 w-5">
               <AvatarImage
-                src={players.filter((player: any) => player._id === currentPlayer)[0]?.mainRepresentation
-                  ? urlForImage(players.filter((player: any) => player._id === currentPlayer)[0].mainRepresentation).width(25).height(25).url()
-                  : 'https://via.placeholder.com/25'}
-                alt={players.filter((player: any) => player._id === currentPlayer)[0]?.name}
+                src={
+                  players.filter(
+                    (player: any) => player._id === currentPlayer,
+                  )[0]?.mainRepresentation
+                    ? urlForImage(
+                        players.filter(
+                          (player: any) => player._id === currentPlayer,
+                        )[0].mainRepresentation,
+                      )
+                        .width(25)
+                        .height(25)
+                        .url()
+                    : "https://via.placeholder.com/25"
+                }
+                alt={
+                  players.filter(
+                    (player: any) => player._id === currentPlayer,
+                  )[0]?.name
+                }
               />
-              <AvatarFallback><Circle className="size-4 fill-current" /></AvatarFallback>
+              <AvatarFallback>
+                <Circle className="size-4 fill-current" />
+              </AvatarFallback>
             </Avatar>
-            {players.filter((player: any) => player._id === currentPlayer)[0]?.name}
+            {
+              players.filter((player: any) => player._id === currentPlayer)[0]
+                ?.name
+            }
             <CaretSortIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
@@ -75,31 +91,36 @@ export default function PlayerSwitcher({ players, currentPlayer, className }: Pl
             <CommandList>
               <CommandInput placeholder="Søk etter spiller..." />
               <CommandEmpty>Ingen spillere funnet</CommandEmpty>
-              <CommandGroup heading='Andre spillere'>
-                {players.filter((player: any) => player._id != currentPlayer).map((player: any) => (
-                  <CommandItem
-                    key={player.name}
-                    onSelect={() => {
-                      setOpen(false)
-                    }}
-                    className="text-sm"
-                  >
-                    <Link className='flex' href={`/players/${player._id}`}>
-                      <Avatar className="mr-2 h-5 w-5">
-
-                        {player.mainRepresentation && (
-                          <AvatarImage
-                            src={urlForImage(player.mainRepresentation).width(25).height(25).url()}
-                            alt={player.name}
-                          />
-                        )}
-                        <AvatarFallback><Circle className="size-4 fill-current" /></AvatarFallback>
-                      </Avatar>
-                      {player.name}
-                    </Link>
-
-                  </CommandItem>
-                ))}
+              <CommandGroup heading="Andre spillere">
+                {players
+                  .filter((player: any) => player._id != currentPlayer)
+                  .map((player: any) => (
+                    <CommandItem
+                      key={player.name}
+                      onSelect={() => {
+                        setOpen(false)
+                      }}
+                      className="text-sm"
+                    >
+                      <Link className="flex" href={`/players/${player._id}`}>
+                        <Avatar className="mr-2 h-5 w-5">
+                          {player.mainRepresentation && (
+                            <AvatarImage
+                              src={urlForImage(player.mainRepresentation)
+                                .width(25)
+                                .height(25)
+                                .url()}
+                              alt={player.name}
+                            />
+                          )}
+                          <AvatarFallback>
+                            <Circle className="size-4 fill-current" />
+                          </AvatarFallback>
+                        </Avatar>
+                        {player.name}
+                      </Link>
+                    </CommandItem>
+                  ))}
               </CommandGroup>
             </CommandList>
           </Command>

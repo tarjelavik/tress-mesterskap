@@ -7,7 +7,10 @@ export default function loading() {
       <Skeleton className="h-5 w-1/2 mb-6" />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-4">
         {[...Array(2)].map((_, i) => (
-          <div key={i} className="rounded-lg border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-2">
+          <div
+            key={i}
+            className="rounded-lg border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-2"
+          >
             <Skeleton className="h-5 w-2/3 mb-4" />
             <Skeleton className="h-8 w-1/5" />
           </div>
@@ -15,7 +18,10 @@ export default function loading() {
       </div>
       <div className="grid gap-4 grid-cols-1 md:grid-cols-2 mb-4">
         {[...Array(2)].map((_, i) => (
-          <div key={i} className="rounded-lg border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-2 h-72">
+          <div
+            key={i}
+            className="rounded-lg border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-2 h-72"
+          >
             <Skeleton className="h-5 w-2/3 mb-4" />
             <Skeleton className="flex-1" />
           </div>

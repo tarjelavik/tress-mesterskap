@@ -1,30 +1,23 @@
-import { Metadata } from "next"
-
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import type { Metadata } from "next"
+import dynamic from "next/dynamic"
+import { Suspense } from "react"
+import MatchesWon from "@/components/matchesWon"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { getPlayer } from "@/lib/api"
-import MatchesWon from "@/components/matchesWon";
-import dynamic from 'next/dynamic'
-import { Suspense } from 'react'
-import { getPlayerAverageScore } from '@/lib/functions'
+import { getPlayerAverageScore } from "@/lib/functions"
 
-const DynamicScoreGraph = dynamic(() =>
-  import("@/components/score-graph")
-);
-const DynamicScorePerRoundGraph = dynamic(() =>
-  import("@/components/score-per-round-graph")
-);
-const DynamicAccumulatedAverageGraph = dynamic(() =>
-  import("@/components/score-accumulated-average-graph")
-);
+const DynamicScoreGraph = dynamic(() => import("@/components/score-graph"))
+const DynamicScorePerRoundGraph = dynamic(
+  () => import("@/components/score-per-round-graph"),
+)
+const DynamicAccumulatedAverageGraph = dynamic(
+  () => import("@/components/score-accumulated-average-graph"),
+)
 
 export const metadata: Metadata = {
   title: "Spillere",
-  description: "Liste over alle tress-spillerne som har deltatt i VM i tress (på Vaksdal).",
+  description:
+    "Liste over alle tress-spillerne som har deltatt i VM i tress (på Vaksdal).",
 }
 
 export default async function PlayerPage({
@@ -57,9 +50,7 @@ export default async function PlayerPage({
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Vunnet
-              </CardTitle>
+              <CardTitle className="text-sm font-medium">Vunnet</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">

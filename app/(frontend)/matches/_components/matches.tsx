@@ -1,4 +1,4 @@
-import Match from './match';
+import Match from "./match"
 
 export function Matches({ matches }: { matches: any }) {
   return (
@@ -7,5 +7,5 @@ export function Matches({ matches }: { matches: any }) {
         <Match key={match._id} match={match} />
       ))}
     </div>
-  );
+  )
 }

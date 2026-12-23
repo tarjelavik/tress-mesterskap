@@ -1,7 +1,13 @@
-import { SidebarTrigger } from '@/components/ui/sidebar'
-import { Separator } from '@/components/ui/separator'
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
-import { ChevronRight, SpadeIcon, TrophyIcon } from 'lucide-react'
+import { ChevronRight, SpadeIcon, TrophyIcon } from "lucide-react"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import { Separator } from "@/components/ui/separator"
+import { SidebarTrigger } from "@/components/ui/sidebar"
 
 export default async function RootLayout({
   children,
@@ -29,7 +35,10 @@ export default async function RootLayout({
                 <ChevronRight />
               </BreadcrumbSeparator>
               <BreadcrumbItem>
-                <BreadcrumbLink href="/tournaments" className="flex items-center gap-2">
+                <BreadcrumbLink
+                  href="/tournaments"
+                  className="flex items-center gap-2"
+                >
                   <TrophyIcon className="size-4" />
                   Turneringer
                 </BreadcrumbLink>

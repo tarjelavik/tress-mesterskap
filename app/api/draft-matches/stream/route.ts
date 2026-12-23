@@ -1,6 +1,5 @@
-import { createClient } from 'next-sanity'
-import { apiVersion, dataset, projectId } from '@/sanity/env'
-import { defineQuery } from 'next-sanity'
+import { createClient, defineQuery } from "next-sanity"
+import { apiVersion, dataset, projectId } from "@/sanity/env"
 
 const matchFields = `
   _id,
@@ -16,15 +15,16 @@ const matchFields = `
   mainRepresentation
 `
 
-const liveStreamingQuery = defineQuery(`*[_type == "match"] | order(gameStart desc) {
+const liveStreamingQuery =
+  defineQuery(`*[_type == "match"] | order(gameStart desc) {
   ${matchFields}
 }`)
 
 export async function GET() {
   const encoder = new TextEncoder()
-  
+
   let subscription: any = null
-  
+
   const stream = new ReadableStream({
     async start(controller) {
       const client = createClient({
@@ -32,7 +32,7 @@ export async function GET() {
         dataset,
         projectId,
         useCdn: false,
-        perspective: 'raw',
+        perspective: "raw",
         token: process.env.SANITY_API_READ_TOKEN,
         ignoreBrowserTokenWarning: true,
       })
@@ -46,25 +46,25 @@ export async function GET() {
             dataset,
             projectId,
             useCdn: false,
-            perspective: 'raw',
+            perspective: "raw",
             token: process.env.SANITY_API_READ_TOKEN,
             ignoreBrowserTokenWarning: true,
           })
-          
+
           // Use raw query string to ensure fresh data
           const query = `*[_type == "match"] | order(gameStart desc) {
             ${matchFields}
           }`
-          
+
           const allMatches = await freshClient.fetch(query)
-          
-          const draftMatches = (allMatches || []).filter((match: any) => 
-            match._id && match._id.startsWith('drafts.')
+
+          const draftMatches = (allMatches || []).filter(
+            (match: any) => match._id && match._id.startsWith("drafts."),
           )
-          console.log('Fetched', draftMatches.length, 'draft matches')
+          console.log("Fetched", draftMatches.length, "draft matches")
           return draftMatches
         } catch (error) {
-          console.error('Error fetching draft matches:', error)
+          console.error("Error fetching draft matches:", error)
           return []
         }
       }
@@ -74,8 +74,8 @@ export async function GET() {
         try {
           controller.enqueue(encoder.encode(data))
         } catch (error: any) {
-          if (error.code === 'ERR_INVALID_STATE') {
-            console.warn('Controller already closed, skipping enqueue')
+          if (error.code === "ERR_INVALID_STATE") {
+            console.warn("Controller already closed, skipping enqueue")
           } else {
             throw error
           }
@@ -85,9 +85,11 @@ export async function GET() {
       // Send initial data
       try {
         const draftMatches = await fetchAndSendDraftMatches()
-        safeEnqueue(`data: ${JSON.stringify({ type: 'initial', matches: draftMatches })}\n\n`)
+        safeEnqueue(
+          `data: ${JSON.stringify({ type: "initial", matches: draftMatches })}\n\n`,
+        )
       } catch (error) {
-        console.error('Error sending initial data:', error)
+        console.error("Error sending initial data:", error)
         // Don't close controller here, let it continue
       }
 
@@ -99,79 +101,107 @@ export async function GET() {
         })
         .subscribe(async (update) => {
           try {
-            console.log('Sanity update received:', update.type)
-            
+            console.log("Sanity update received:", update.type)
+
             // Handle all mutation types
-            if (update.type === 'mutation') {
+            if (update.type === "mutation") {
               const mutatedMatchId = update.result?._id || update.documentId
-              console.log('Mutation detected for:', mutatedMatchId, 'transition:', update.transition)
-              
+              console.log(
+                "Mutation detected for:",
+                mutatedMatchId,
+                "transition:",
+                update.transition,
+              )
+
               // Only process if it's a draft match
-              if (mutatedMatchId && mutatedMatchId.startsWith('drafts.')) {
+              if (mutatedMatchId && mutatedMatchId.startsWith("drafts.")) {
                 // Longer delay to ensure data is fully committed to the database
-                await new Promise(resolve => setTimeout(resolve, 500))
-                
+                await new Promise((resolve) => setTimeout(resolve, 500))
+
                 // Always refetch all draft matches to ensure we get the latest data
                 // This is more reliable than trying to merge individual matches
                 try {
                   const draftMatches = await fetchAndSendDraftMatches()
-                  
+
                   // Log all players' scores from the updated match if found
-                  const updatedMatch = draftMatches.find((m: any) => m._id === mutatedMatchId)
+                  const updatedMatch = draftMatches.find(
+                    (m: any) => m._id === mutatedMatchId,
+                  )
                   if (updatedMatch) {
-                    console.log('Updated match found - all scores:')
-                    updatedMatch.results?.forEach((result: any, index: number) => {
-                      console.log(`  Player ${index + 1} (${result.player?.name || 'unknown'}):`, result.score)
-                    })
+                    console.log("Updated match found - all scores:")
+                    updatedMatch.results?.forEach(
+                      (result: any, index: number) => {
+                        console.log(
+                          `  Player ${index + 1} (${result.player?.name || "unknown"}):`,
+                          result.score,
+                        )
+                      },
+                    )
                   } else {
-                    console.log('Updated match not found in draft list (may have been published)')
+                    console.log(
+                      "Updated match not found in draft list (may have been published)",
+                    )
                   }
-                  
-                  console.log('Sending update with', draftMatches.length, 'draft matches')
-                  safeEnqueue(`data: ${JSON.stringify({ type: 'update', matches: draftMatches })}\n\n`)
+
+                  console.log(
+                    "Sending update with",
+                    draftMatches.length,
+                    "draft matches",
+                  )
+                  safeEnqueue(
+                    `data: ${JSON.stringify({ type: "update", matches: draftMatches })}\n\n`,
+                  )
                 } catch (err) {
-                  console.error('Error refetching matches after mutation:', err)
+                  console.error("Error refetching matches after mutation:", err)
                 }
               } else {
                 // Not a draft match (was published), refetch all to get current state
                 try {
                   const draftMatches = await fetchAndSendDraftMatches()
-                  safeEnqueue(`data: ${JSON.stringify({ type: 'update', matches: draftMatches })}\n\n`)
+                  safeEnqueue(
+                    `data: ${JSON.stringify({ type: "update", matches: draftMatches })}\n\n`,
+                  )
                 } catch (err) {
-                  console.error('Error refetching matches:', err)
+                  console.error("Error refetching matches:", err)
                 }
               }
-            } else if (update.type === 'welcome') {
-              console.log('Welcome message, sending initial data...')
+            } else if (update.type === "welcome") {
+              console.log("Welcome message, sending initial data...")
               try {
                 const draftMatches = await fetchAndSendDraftMatches()
-                safeEnqueue(`data: ${JSON.stringify({ type: 'update', matches: draftMatches })}\n\n`)
+                safeEnqueue(
+                  `data: ${JSON.stringify({ type: "update", matches: draftMatches })}\n\n`,
+                )
               } catch (err) {
-                console.error('Error refetching matches:', err)
+                console.error("Error refetching matches:", err)
               }
-            } else if (update.type === 'disconnect') {
-              console.log('Disconnect event')
-              safeEnqueue(`data: ${JSON.stringify({ type: 'disconnect' })}\n\n`)
-            } else if (update.type === 'reconnect') {
-              console.log('Reconnect event, refetching...')
+            } else if (update.type === "disconnect") {
+              console.log("Disconnect event")
+              safeEnqueue(`data: ${JSON.stringify({ type: "disconnect" })}\n\n`)
+            } else if (update.type === "reconnect") {
+              console.log("Reconnect event, refetching...")
               try {
                 const draftMatches = await fetchAndSendDraftMatches()
-                safeEnqueue(`data: ${JSON.stringify({ type: 'update', matches: draftMatches })}\n\n`)
+                safeEnqueue(
+                  `data: ${JSON.stringify({ type: "update", matches: draftMatches })}\n\n`,
+                )
               } catch (err) {
-                console.error('Error refetching matches:', err)
+                console.error("Error refetching matches:", err)
               }
             } else {
-              console.log('Unhandled update type:', update.type)
+              console.log("Unhandled update type:", update.type)
               // For any other update type, refetch to be safe
               try {
                 const draftMatches = await fetchAndSendDraftMatches()
-                safeEnqueue(`data: ${JSON.stringify({ type: 'update', matches: draftMatches })}\n\n`)
+                safeEnqueue(
+                  `data: ${JSON.stringify({ type: "update", matches: draftMatches })}\n\n`,
+                )
               } catch (err) {
-                console.error('Error refetching matches:', err)
+                console.error("Error refetching matches:", err)
               }
             }
           } catch (error) {
-            console.error('Error in subscription handler:', error)
+            console.error("Error in subscription handler:", error)
           }
         })
     },
@@ -183,13 +213,12 @@ export async function GET() {
     },
   })
 
-return new Response(stream, {
+  return new Response(stream, {
     headers: {
-      'Content-Type': 'text/event-stream',
-      'Cache-Control': 'no-cache',
-      'Connection': 'keep-alive',
-      'X-Accel-Buffering': 'no', // Disable buffering in nginx
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      Connection: "keep-alive",
+      "X-Accel-Buffering": "no", // Disable buffering in nginx
     },
   })
 }
-
