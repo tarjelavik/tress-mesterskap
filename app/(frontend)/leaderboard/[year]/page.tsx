@@ -66,7 +66,6 @@ export default async function LeaderBoardByYearPage({
                           <div className="group w-full h-full rounded-full overflow-hidden shadow-md ring ring-amber-100 dark:ring-amber-800/50">
                             {data[0].image && (
                               <PlayerImage
-                                slug={data[0].slug}
                                 title={data[0].name}
                                 url={data[0].image}
                               />

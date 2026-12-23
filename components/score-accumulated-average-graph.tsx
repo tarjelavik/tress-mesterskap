@@ -2,13 +2,14 @@
 import type { ChartData } from "chart.js"
 import { Line } from "react-chartjs-2"
 import { getResultScoreAccumulatedAverageSeries } from "../lib/functions"
+import type { Game } from "../lib/types"
 
 export default function ScoreAccumulatedAverageGraph({
   player,
   games,
 }: {
-  player: any
-  games: any
+  player: string
+  games: Game[]
 }) {
   const options = {
     responsive: true,

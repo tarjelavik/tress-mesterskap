@@ -1,3 +1,4 @@
+import type { SanityImageSource } from "@sanity/image-url"
 import cn from "clsx"
 import Image from "next/image"
 import Link from "next/link"
@@ -8,9 +9,9 @@ export default function PlayerImage({
   url,
   slug,
 }: {
-  title: any
-  url: any
-  slug?: any
+  title: string | null
+  url: SanityImageSource
+  slug?: string
 }) {
   const image = (
     <Image
@@ -27,7 +28,11 @@ export default function PlayerImage({
   return (
     <div className="sm:mx-0">
       {slug ? (
-        <Link as={`/players/${slug}`} href="/match/[slug]" aria-label={title}>
+        <Link
+          as={`/players/${slug}`}
+          href="/match/[slug]"
+          aria-label={title ?? undefined}
+        >
           {image}
         </Link>
       ) : (

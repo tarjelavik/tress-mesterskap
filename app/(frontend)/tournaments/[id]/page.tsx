@@ -18,7 +18,7 @@ export default async function TournamentPage({
         <p className="text-sm text-muted-foreground">
           {tournament[0].description}
         </p>
-        {tournament[0].matches.map((match: any) => (
+        {tournament[0].matches.map((match) => (
           <div key={match._id}>
             <Match match={match} />
           </div>

@@ -4,10 +4,13 @@ import { DotFilledIcon } from "@radix-ui/react-icons"
 import { useCallback, useEffect, useRef, useState } from "react"
 import Match from "@/app/(frontend)/matches/_components/match"
 import Date from "@/components/date"
+import type { ALL_MATCHES_QUERY_RESULT } from "@/sanity.types"
 import { Badge } from "./ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card"
 
-async function fetchDraftMatches() {
+type DraftMatch = ALL_MATCHES_QUERY_RESULT[number]
+
+async function fetchDraftMatches(): Promise<DraftMatch[]> {
   try {
     const response = await fetch("/api/draft-matches")
     if (!response.ok) {
@@ -22,7 +25,7 @@ async function fetchDraftMatches() {
 }
 
 // Helper to compare if matches are actually different
-function matchesEqual(a: any[], b: any[]): boolean {
+function matchesEqual(a: DraftMatch[], b: DraftMatch[]): boolean {
   if (a.length !== b.length) return false
   return a.every((match, index) => {
     const other = b[index]
@@ -30,8 +33,8 @@ function matchesEqual(a: any[], b: any[]): boolean {
     // Deep compare results if they exist
     if (match.results && other.results) {
       if (match.results.length !== other.results.length) return false
-      return match.results.every((result: any, i: number) => {
-        const otherResult = other.results[i]
+      return match.results.every((result, i) => {
+        const otherResult = other.results?.[i]
         return (
           result.player?._id === otherResult?.player?._id &&
           JSON.stringify(result.score) === JSON.stringify(otherResult?.score) &&
@@ -44,12 +47,12 @@ function matchesEqual(a: any[], b: any[]): boolean {
 }
 
 export default function LiveStreaming() {
-  const [matches, setMatches] = useState<any[]>([])
+  const [matches, setMatches] = useState<DraftMatch[]>([])
   const [isConnected, setIsConnected] = useState(false)
   const eventSourceRef = useRef<EventSource | null>(null)
   const pollIntervalRef = useRef<NodeJS.Timeout | null>(null)
 
-  const updateMatches = useCallback((newMatches: any[]) => {
+  const updateMatches = useCallback((newMatches: DraftMatch[]) => {
     setMatches((prevMatches) => {
       // Only update if matches actually changed
       if (!matchesEqual(prevMatches, newMatches)) {

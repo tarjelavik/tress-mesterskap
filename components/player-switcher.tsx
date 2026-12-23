@@ -22,11 +22,12 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { urlForImage } from "@/lib/sanity.image"
+import type { PlayerListItem } from "@/lib/types"
 
 type PopoverTriggerProps = React.ComponentPropsWithoutRef<typeof PopoverTrigger>
 
 interface PlayersSwitcherProps extends PopoverTriggerProps {
-  players: any
+  players: PlayerListItem[]
   currentPlayer: string
   className?: string
 }
@@ -37,6 +38,7 @@ export default function PlayerSwitcher({
   className,
 }: PlayersSwitcherProps) {
   const [open, setOpen] = React.useState(false)
+  const current = players.find((player) => player._id === currentPlayer)
   const [showNewTeamDialog, setShowNewTeamDialog] = React.useState(false)
 
   return (
@@ -56,33 +58,20 @@ export default function PlayerSwitcher({
             <Avatar className="mr-2 h-5 w-5">
               <AvatarImage
                 src={
-                  players.filter(
-                    (player: any) => player._id === currentPlayer,
-                  )[0]?.mainRepresentation
-                    ? urlForImage(
-                        players.filter(
-                          (player: any) => player._id === currentPlayer,
-                        )[0].mainRepresentation,
-                      )
+                  current?.mainRepresentation
+                    ? urlForImage(current.mainRepresentation)
                         .width(25)
                         .height(25)
                         .url()
                     : "https://via.placeholder.com/25"
                 }
-                alt={
-                  players.filter(
-                    (player: any) => player._id === currentPlayer,
-                  )[0]?.name
-                }
+                alt={current?.name ?? undefined}
               />
               <AvatarFallback>
                 <Circle className="size-4 fill-current" />
               </AvatarFallback>
             </Avatar>
-            {
-              players.filter((player: any) => player._id === currentPlayer)[0]
-                ?.name
-            }
+            {current?.name}
             <CaretSortIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
@@ -93,8 +82,8 @@ export default function PlayerSwitcher({
               <CommandEmpty>Ingen spillere funnet</CommandEmpty>
               <CommandGroup heading="Andre spillere">
                 {players
-                  .filter((player: any) => player._id != currentPlayer)
-                  .map((player: any) => (
+                  .filter((player) => player._id !== currentPlayer)
+                  .map((player) => (
                     <CommandItem
                       key={player.name}
                       onSelect={() => {
@@ -110,7 +99,7 @@ export default function PlayerSwitcher({
                                 .width(25)
                                 .height(25)
                                 .url()}
-                              alt={player.name}
+                              alt={player.name ?? undefined}
                             />
                           )}
                           <AvatarFallback>

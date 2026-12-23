@@ -1,13 +1,14 @@
 "use client"
 import { Line } from "react-chartjs-2"
 import { getResultScorePerRoundSeries } from "../lib/functions"
+import type { Game } from "../lib/types"
 
 export default function ScorePerRoundGraph({
   player,
   games,
 }: {
-  player: any
-  games: any
+  player: string
+  games: Game[]
 }) {
   const options = {
     responsive: true,

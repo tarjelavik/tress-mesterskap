@@ -31,7 +31,7 @@ export default async function LeaderBoardPage() {
         <h2 className="text-3xl font-bold tracking-tight">Resultatliste</h2>
         <div className="flex flex-wrap gap-4 items-baseline space-y-2">
           {years
-            ? years.map((year: number) => (
+            ? years.map((year) => (
                 <Button key={year} variant="outline" asChild>
                   <Link href={`/leaderboard/${year}`}>{year}</Link>
                 </Button>

@@ -1,9 +1,10 @@
 import Image from "next/image"
 import Date from "@/components/date"
 import { urlForImage } from "@/lib/sanity.image"
+import type { MatchData } from "@/lib/types"
 import MatchTable from "./match-table"
 
-export default function Match({ match }: { match: any }) {
+export default function Match({ match }: { match: MatchData }) {
   return (
     <div className="grid grid-cols-1 gap-4">
       <h3 className="text-2xl font-bold mb-1 leading-snug">{match.name}</h3>
@@ -16,7 +17,7 @@ export default function Match({ match }: { match: any }) {
         {match.mainRepresentation && match._type === "match" && (
           <div className="">
             <Image
-              alt={match.title}
+              alt={match.name ?? "Match"}
               src={urlForImage(match.mainRepresentation)
                 .height(200)
                 .width(500)

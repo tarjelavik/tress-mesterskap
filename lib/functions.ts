@@ -1,8 +1,11 @@
+import type { ChartData } from "chart.js"
 import { format, parseISO } from "date-fns"
+import _ from "lodash"
+import type { Game, PlayerWithGames } from "./types"
 
-const _ = require("lodash")
+type LineData = ChartData<"line", number[], string>
 
-export function getLeaderboard(data) {
+export function getLeaderboard(data: PlayerWithGames[] | null | undefined) {
   if (!data) return null
   const leaderboard = data
     .filter((p) => p.games.length > 0)
@@ -24,14 +27,8 @@ export function getLeaderboard(data) {
   return _.sortBy(leaderboard, ["average", "name"])
 }
 
-export function getWinsAndExpected(player, games) {
-  const results = games.map((game) => {
-    return game.results
-  })
-
-  const played = _.flattenDeep(results).filter(
-    (score) => score.player._ref == player,
-  )
+export function getWinsAndExpected(player: string, games: Game[]) {
+  const played = getPlayerEntries(player, games)
   const won = played.filter((score) => score.isWinner)
 
   const expectedWins = won.length ** 1 / (won.length ** 1 + played.length ** 1)
@@ -42,19 +39,22 @@ export function getWinsAndExpected(player, games) {
   }
 }
 
-export function getPlayerAverageScore(player, games) {
+export function getPlayerAverageScore(player: string, games: Game[]) {
   const playerResults = getPlayerResults(player, games)
   const gamesPlayed = playerResults.length
   const totaltSum = _.sum(_.flattenDeep(playerResults))
   return Math.round(totaltSum / gamesPlayed)
 }
 
-export function getResultScoreAccumulatedAverageSeries(player, games) {
+export function getResultScoreAccumulatedAverageSeries(
+  player: string,
+  games: Game[],
+): LineData {
   const playerResults = getPlayerResults(player, games)
   const labels = games.map((game) => toDate(game.gameStart))
   const gamesPlayed = playerResults.length
   const averagePerRound = playerResults.map((r) => _.sum(_.flattenDeep(r)))
-  const accumulatedAverage = []
+  const accumulatedAverage: number[] = []
   let acc = 0
   for (let i = 0; i < gamesPlayed; i++) {
     acc = acc + averagePerRound[i]
@@ -73,7 +73,7 @@ export function getResultScoreAccumulatedAverageSeries(player, games) {
   return data
 }
 
-export function getResultScoreSeries(player, games) {
+export function getResultScoreSeries(player: string, games: Game[]): LineData {
   const playerResults = getPlayerResults(player, games)
   const labels = games.map((game) => toDate(game.gameStart))
   const resultSerie = playerResults.map((round) => _.sum(_.flattenDeep(round)))
@@ -90,7 +90,10 @@ export function getResultScoreSeries(player, games) {
   return data
 }
 
-export function getResultScorePerRoundSeries(player, games) {
+export function getResultScorePerRoundSeries(
+  player: string,
+  games: Game[],
+): LineData {
   const playerResults = getPlayerResults(player, games)
   const labels = games.map((game) => toDate(game.gameStart))
   const transposed = transpose(playerResults)
@@ -121,10 +124,10 @@ export function getResultScorePerRoundSeries(player, games) {
           lineTension: 0.1,
           backgroundColor: "rgba(75,192,192,0.4)",
           borderColor: colors[index],
-          borderCapStyle: "butt",
+          borderCapStyle: "butt" as const,
           borderDash: [],
           borderDashOffset: 0.0,
-          borderJoinStyle: "miter",
+          borderJoinStyle: "miter" as const,
           pointBorderColor: "rgba(75,192,192,1)",
           pointBackgroundColor: "#fff",
           pointBorderWidth: 1,
@@ -142,35 +145,33 @@ export function getResultScorePerRoundSeries(player, games) {
   return data
 }
 
-function toDate(date) {
+function toDate(date: string | null) {
+  if (!date) return ""
   const parsedDate = parseISO(date)
   return format(parsedDate, "dd.L.yyyy")
 }
 
-function getPlayerResults(player, games) {
-  let results = games.map((game) => {
-    return game.results
-  })
-
-  results = _.flattenDeep(results)
-
-  const playerResults = results
-    .filter((score) => score.player._ref == player)
-    .map((scores) => scores.score)
-  return playerResults
+function getPlayerEntries(player: string, games: Game[]) {
+  return games
+    .flatMap((game) => game.results ?? [])
+    .filter((entry) => entry.player?._ref === player)
 }
 
-const transpose = (a) => a[0].map((_, c) => a.map((r) => r[c]))
+function getPlayerResults(player: string, games: Game[]) {
+  return getPlayerEntries(player, games).map((entry) => entry.score ?? [])
+}
+
+const transpose = (a: number[][]) => a[0].map((_, c) => a.map((r) => r[c]))
 
 const graphDefault = {
   fill: false,
   lineTension: 0.1,
   backgroundColor: "rgba(75,192,192,0.4)",
   borderColor: "rgba(75,192,192,1)",
-  borderCapStyle: "round",
+  borderCapStyle: "round" as const,
   borderDash: [],
   borderDashOffset: 0.0,
-  borderJoinStyle: "miter",
+  borderJoinStyle: "miter" as const,
   pointBorderColor: "rgba(75,192,192,1)",
   pointBackgroundColor: "#fff",
   pointBorderWidth: 1,

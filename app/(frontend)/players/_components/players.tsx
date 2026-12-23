@@ -10,17 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { urlForImage } from "@/lib/sanity.image"
-
-type PlayerProps = {
-  _id: string
-  name: string
-  mainRepresentation?: {
-    asset: {
-      url: string
-    }
-  }
-  games: string
-}
+import type { PlayerListItem } from "@/lib/types"
 
 function getRandomString(arr: string[]) {
   // Generate a random index between 0 and the last index of the array
@@ -45,11 +35,11 @@ const cards: string[] = [
   "/QS.svg",
 ] as const
 
-export default function Players({ players }: { players: PlayerProps[] }) {
+export default function Players({ players }: { players: PlayerListItem[] }) {
   return (
     <section className="@container/players">
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-        {players.map((player: any) => (
+        {players.map((player) => (
           <Link
             key={player._id}
             href={`/players/${player._id}`}
@@ -59,7 +49,7 @@ export default function Players({ players }: { players: PlayerProps[] }) {
               <CardHeader className="flex flex-row justify-between items-center gap-3 space-y-0 pb-1 p-3 shrink-0">
                 <Avatar className="@[100px]:w-6 @[100px]:h-6 @[150px]:w-8 @[150px]:h-8 @[200px]:w-10 @[200px]:h-10">
                   <AvatarFallback className="font-serif">
-                    {initials(player.name)}
+                    {initials(player.name ?? "")}
                   </AvatarFallback>
                 </Avatar>
                 <CardTitle className="text-xs @[150px]:text-sm @[200px]:text-base font-medium">
@@ -77,7 +67,7 @@ export default function Players({ players }: { players: PlayerProps[] }) {
                         .fit("fillmax")
                         .url()}
                       fill
-                      alt={player.name}
+                      alt={player.name ?? ""}
                       className="object-cover border-2 border-black"
                       sizes="(min-width: 0px) 100cqw"
                     />
@@ -96,7 +86,7 @@ export default function Players({ players }: { players: PlayerProps[] }) {
               <CardFooter className="flex flex-row-reverse shrink-0 items-end justify-between content-center p-3">
                 <Avatar>
                   <AvatarFallback className="font-serif">
-                    {initials(player.name)}
+                    {initials(player.name ?? "")}
                   </AvatarFallback>
                 </Avatar>
                 <div>

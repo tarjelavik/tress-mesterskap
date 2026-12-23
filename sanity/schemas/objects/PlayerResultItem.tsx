@@ -17,12 +17,10 @@ function safeOnChange(
 ) {
   try {
     onChange(patch)
-  } catch (error: any) {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : ""
     // Suppress flushSync warnings - they're harmless when functionality works
-    if (
-      error?.message?.includes("flushSync") ||
-      error?.message?.includes("lifecycle method")
-    ) {
+    if (message.includes("flushSync") || message.includes("lifecycle method")) {
       // Retry after a microtask if it's a flushSync error
       queueMicrotask(() => {
         try {

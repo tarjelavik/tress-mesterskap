@@ -13,13 +13,14 @@ import {
 } from "chart.js"
 import { Line } from "react-chartjs-2"
 import { getResultScoreSeries } from "../lib/functions"
+import type { Game } from "../lib/types"
 
 export default function ScoreGraph({
   player,
   games,
 }: {
-  player: any
-  games: any
+  player: string
+  games: Game[]
 }) {
   ChartJS.register(
     CategoryScale,

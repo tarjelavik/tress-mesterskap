@@ -1,0 +1,249 @@
+import { defineQuery } from "next-sanity"
+import { sanityFetch } from "./sanity.client"
+
+const matchFields = `
+  _id,
+  _type,
+  name,
+  gameStart,
+  results[]{
+    player->{_id, name, mainRepresentation},
+    isWinner,
+    score
+  },
+  description,
+  mainRepresentation
+`
+
+const tournamentFields = `
+  _id,
+  name,
+  gameStart,
+  "matches": *[_type in ['match', 'cup'] && references(^._id)]| order(gameStart asc) {
+    ${matchFields}
+  },
+  description,
+  mainRepresentation
+`
+
+const playerFields = `
+  _id,
+  name,
+  description,
+  mainRepresentation,
+  "games": *[_type=='match' && references(^._id)]| order(gameStart asc) {
+    _id,
+    name,
+    gameStart,
+    results[]{
+      player, 
+      isWinner,
+      score
+    }
+  }
+`
+
+export const PLAYER_QUERY = defineQuery(`
+*[_type == "player" && _id == $id]{
+  ${playerFields}
+}`)
+
+export const PLAYERS_QUERY = defineQuery(`
+*[_type == "player"] | order(name asc){
+  _id,
+  name,
+  mainRepresentation,
+  "games": count(*[_type=='match' && references(^._id)])
+}`)
+
+export const MATCHES_QUERY = defineQuery(`
+  *[_type == "match" && (gameStart < $lastGameStart )] | order(gameStart desc) [0...25]{
+    ${matchFields}
+  }`)
+
+export const PLAYERS_BY_YEAR_QUERY =
+  defineQuery(`*[_type == "player"] | order(name desc){
+  _id,
+  name,
+  mainRepresentation,
+  "games": *[_type=='match' && (gameStart >= $yearStart && gameStart < $yearEnd) && references(^._id)]| order(gameStart asc) {
+    _id,
+    name,
+    gameStart,
+    results[] {
+      player, 
+      isWinner,
+      score
+    }
+  }
+}`)
+
+type Preview = { token?: string }
+
+export const MATCH_QUERY = defineQuery(`
+*[_type in ["match", "cup"] && _id == $id]{
+  ${matchFields}
+}`)
+
+export const TOURNAMENT_QUERY = defineQuery(`
+*[_type == "tournament" && _id == $id]{
+  ${tournamentFields}
+}`)
+
+export const MATCHES_FOR_HOME_QUERY = defineQuery(`
+*[_type == "match"] | order(gameStart desc) [0...5] {
+  ${matchFields}
+}`)
+
+export const ALL_MATCHES_QUERY = defineQuery(`
+*[_type == "match"] | order(gameStart desc){
+  ${matchFields}
+}`)
+
+export const ALL_TOURNAMENTS_QUERY = defineQuery(`
+*[_type == "tournament"] | order(end desc){
+  ${tournamentFields}
+}`)
+
+export const LEADERBOARD_QUERY = defineQuery(`
+*[_type == "player"] | order(name desc){
+  _id,
+  name,
+  mainRepresentation,
+  "games": *[_type=='match' && references(^._id)] {
+    _id,
+    name,
+    gameStart,
+    results[]{
+      player,
+      isWinner,
+      score
+    }
+  }
+}`)
+
+export const PLAYERS_BY_TOURNAMENT_QUERY = defineQuery(`
+*[_type == "player"] | order(name desc){
+  _id,
+  name,
+  mainRepresentation,
+  "games": *[_type in ['match'] && references(^._id) && references($id)]| order(gameStart asc) {
+    _id,
+    name,
+    gameStart,
+    results[]{
+      player,
+      isWinner,
+      score
+    }
+  }
+}`)
+
+export const MATCH_YEARS_QUERY = defineQuery(`
+*[_type == "match"]{
+  gameStart
+}`)
+
+export function getPlayer(id: string, preview?: Preview) {
+  return sanityFetch({
+    query: PLAYER_QUERY,
+    params: { id },
+    tags: [`player:${id}`, "player", "match"],
+    preview,
+  })
+}
+
+export function getMatch(id: string, preview?: Preview) {
+  return sanityFetch({
+    query: MATCH_QUERY,
+    params: { id },
+    tags: [`match:${id}`, "match", "cup", "player"],
+    preview,
+  })
+}
+
+export function getTournament(id: string, preview?: Preview) {
+  return sanityFetch({
+    query: TOURNAMENT_QUERY,
+    params: { id },
+    tags: [`tournament:${id}`, "tournament", "match", "cup", "player"],
+    preview,
+  })
+}
+
+export function getAllMatchesForHome(preview?: Preview) {
+  return sanityFetch({
+    query: MATCHES_FOR_HOME_QUERY,
+    tags: ["match", "player"],
+    preview,
+  })
+}
+
+export function getAllMatches(preview?: Preview) {
+  return sanityFetch({
+    query: ALL_MATCHES_QUERY,
+    tags: ["match", "player"],
+    preview,
+  })
+}
+
+export function getAllTournaments(preview?: Preview) {
+  return sanityFetch({
+    query: ALL_TOURNAMENTS_QUERY,
+    tags: ["tournament", "match", "cup", "player"],
+    preview,
+  })
+}
+
+export function getAllPlayers(preview?: Preview) {
+  return sanityFetch({
+    query: PLAYERS_QUERY,
+    tags: ["player"],
+    preview,
+  })
+}
+
+export function getAllLeaderboard(preview?: Preview) {
+  return sanityFetch({
+    query: LEADERBOARD_QUERY,
+    tags: ["player", "match"],
+    preview,
+  })
+}
+
+export function getAllPlayersByYear(year: string | number, preview?: Preview) {
+  const yearStart = new Date(Number(year), 1, 1)
+  const yearEnd = new Date(Number(year), 12, 31)
+  return sanityFetch({
+    query: PLAYERS_BY_YEAR_QUERY,
+    params: { yearStart, yearEnd },
+    tags: ["player", "match"],
+    preview,
+  })
+}
+
+export function getAllPlayersByTournament(id: string, preview?: Preview) {
+  return sanityFetch({
+    query: PLAYERS_BY_TOURNAMENT_QUERY,
+    params: { id },
+    tags: ["player", "match", "tournament"],
+    preview,
+  })
+}
+
+export async function getMatchesByYear(preview?: Preview) {
+  const matches = await sanityFetch({
+    query: MATCH_YEARS_QUERY,
+    tags: ["match"],
+    preview,
+  })
+
+  const years = new Set<string>()
+  for (const match of matches) {
+    if (match.gameStart) {
+      years.add(new Date(match.gameStart).getFullYear().toString())
+    }
+  }
+
+  return [...years].sort()
+}

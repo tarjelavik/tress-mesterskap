@@ -59,8 +59,8 @@ export default function YearSwitcher({
               <CommandEmpty>Ingen resultat for dette året</CommandEmpty>
               <CommandGroup heading="Andre år">
                 {years
-                  .filter((year: any) => year != currentYear)
-                  .map((year: any) => {
+                  .filter((year) => year !== currentYear)
+                  .map((year) => {
                     const isActive = year === segment
                     return (
                       <CommandItem

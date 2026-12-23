@@ -26,6 +26,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { urlForImage } from "@/lib/sanity.image"
+import type { MatchResult } from "@/lib/types"
 
 // Round card definitions
 const roundCards = [
@@ -145,7 +146,7 @@ function RoundHeader({ roundNumber }: { roundNumber: number }) {
   )
 }
 
-export default function MatchTable({ data }: { data: any }) {
+export default function MatchTable({ data }: { data: MatchResult[] | null }) {
   const headers = [
     "",
     <RoundHeader key="round-1" roundNumber={1} />,
@@ -175,9 +176,7 @@ export default function MatchTable({ data }: { data: any }) {
   const results = data || []
 
   // Filter out results without players and handle null/undefined cases
-  const validResults = results.filter(
-    (result: any) => result && result.player && result.player._id,
-  )
+  const validResults = results.filter((result) => result?.player?._id)
 
   const getScoreDisplay = (round: number) => {
     if (round >= 90) return `${round} 🔥`
@@ -185,7 +184,7 @@ export default function MatchTable({ data }: { data: any }) {
     return `${round}`
   }
 
-  const getBackgroundColor = (isWinner: boolean, round: number) => {
+  const getBackgroundColor = (round: number) => {
     if (round === 0) return "bg-green-100 dark:bg-green-900/30"
     if (round > 90) return "bg-red-100 dark:bg-red-900/30"
     return ""
@@ -200,7 +199,7 @@ export default function MatchTable({ data }: { data: any }) {
     )
   }
 
-  const playerColumn = validResults.map((result: any, index: number) => {
+  const playerColumn = validResults.map((result, index) => {
     const playerId = result.player?._id || `player-${index}`
     const playerName = result.player?.name || "Unknown Player"
     const score = result.score || []
@@ -250,9 +249,9 @@ export default function MatchTable({ data }: { data: any }) {
             )}
           </div>
         </td>
-        {score.map((round: any, roundIndex: any) => (
+        {score.map((round, roundIndex) => (
           <td
-            className={`border dark:border-gray-700 px-2 py-1 text-sm dark:text-gray-100 ${getBackgroundColor(result.isWinner, round)}`}
+            className={`border dark:border-gray-700 px-2 py-1 text-sm dark:text-gray-100 ${getBackgroundColor(round)}`}
             key={roundIndex}
           >
             {getScoreDisplay(round)}
@@ -261,7 +260,7 @@ export default function MatchTable({ data }: { data: any }) {
         <td
           className={`border dark:border-gray-700 px-2 py-1 text-sm dark:text-gray-100 ${result.isWinner ? "font-bold text-yellow-900 dark:text-yellow-100 bg-yellow-300 dark:bg-yellow-600" : ""}`}
         >
-          {score.reduce((a: number, b: number) => a + b, 0)}
+          {score.reduce((a, b) => a + b, 0)}
         </td>
       </tr>
     )
