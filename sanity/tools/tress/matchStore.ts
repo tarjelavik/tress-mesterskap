@@ -7,6 +7,13 @@ export type PlayerOption = {
   recentGames: number
 }
 
+export type TournamentOption = {
+  _id: string
+  name: string
+  /** True if today falls between the tournament's start and end date. */
+  isActive: boolean
+}
+
 export type DraftSummary = {
   id: string
   name: string
@@ -21,11 +28,19 @@ const PLAYERS_QUERY = `*[_type == "player" && !(_id in path("drafts.**"))]{
   "recentGames": count(*[_type == "match" && references(^._id) && gameStart > $since])
 } | order(recentGames desc, name asc)`
 
+const TOURNAMENTS_QUERY = `*[_type == "tournament" && !(_id in path("drafts.**"))]
+  | order(coalesce(end, start) desc){
+    _id,
+    "name": coalesce(name, "Uten navn"),
+    "isActive": defined(start) && defined(end) && start <= $today && end >= $today
+  }`
+
 const DRAFTS_QUERY = `*[_type == "match" && _id in path("drafts.**")]
   | order(_updatedAt desc)[0...5]{_id, name, _updatedAt}`
 
 const MATCH_QUERY = `*[_id == $id][0]{
   name,
+  "tournamentId": partOf[0]._ref,
   results[]{
     isWinner,
     score,
@@ -58,6 +73,30 @@ export function fetchPlayers(client: SanityClient): Promise<PlayerOption[]> {
   return client.fetch(PLAYERS_QUERY, { since })
 }
 
+export function fetchTournaments(
+  client: SanityClient,
+): Promise<TournamentOption[]> {
+  const today = new Date().toISOString().slice(0, 10)
+  return client.fetch(TOURNAMENTS_QUERY, { today })
+}
+
+const tournamentRefs = (tournamentId: string) => [
+  { _key: tournamentId, _type: "reference", _ref: tournamentId },
+]
+
+/** Sets (or clears) which tournament the match is part of. */
+export async function setTournament(
+  client: SanityClient,
+  id: string,
+  tournamentId: string | null,
+) {
+  const patch = client.patch(draftId(id))
+  await (tournamentId
+    ? patch.set({ partOf: tournamentRefs(tournamentId) })
+    : patch.unset(["partOf"])
+  ).commit()
+}
+
 export async function fetchDrafts(
   client: SanityClient,
 ): Promise<DraftSummary[]> {
@@ -82,6 +121,7 @@ export async function createPlayer(
 export async function createDraftMatch(
   client: SanityClient,
   players: readonly { _id: string; name: string }[],
+  tournamentId: string | null = null,
 ): Promise<string> {
   const id = crypto.randomUUID()
   const now = new Date()
@@ -90,6 +130,7 @@ export async function createDraftMatch(
     _type: "match",
     name: `Tresskamp - ${now.toLocaleString("nb-NO")}`,
     gameStart: now.toISOString(),
+    ...(tournamentId && { partOf: tournamentRefs(tournamentId) }),
     results: toStoredResults(
       players.map((player) => ({
         playerId: player._id,
@@ -105,9 +146,14 @@ export async function createDraftMatch(
 export async function loadMatch(
   client: SanityClient,
   id: string,
-): Promise<{ name: string; entries: Entry[] } | null> {
+): Promise<{
+  name: string
+  tournamentId: string | null
+  entries: Entry[]
+} | null> {
   const match: {
     name?: string
+    tournamentId?: string
     results?: {
       isWinner?: boolean
       score?: number[]
@@ -120,6 +166,7 @@ export async function loadMatch(
 
   return {
     name: match.name ?? "Tresskamp",
+    tournamentId: match.tournamentId ?? null,
     entries: (match.results ?? [])
       .filter((result) => result.playerId)
       .map((result) => ({

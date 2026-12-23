@@ -12,9 +12,12 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react"
 import {
   discardDraft,
+  fetchTournaments,
   loadMatch,
   publishMatch,
   saveResults,
+  setTournament,
+  type TournamentOption,
 } from "./matchStore"
 import {
   type Entry,
@@ -25,6 +28,7 @@ import {
   resumeRound,
   total,
 } from "./scoring"
+import { TournamentPicker } from "./TournamentPicker"
 import { useStudioClient } from "./useStudioClient"
 
 type SaveState = "saved" | "saving" | "error"
@@ -49,6 +53,8 @@ export function MatchScreen({
   const [name, setName] = useState("")
   const [entries, setEntries] = useState<Entry[] | null>(null)
   const [step, setStep] = useState(0)
+  const [tournaments, setTournaments] = useState<TournamentOption[]>([])
+  const [tournamentId, setTournamentId] = useState<string | null>(null)
   const [saveState, setSaveState] = useState<SaveState>("saved")
   const [published, setPublished] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -66,6 +72,7 @@ export function MatchScreen({
         }
         setName(match.name)
         setEntries(match.entries)
+        setTournamentId(match.tournamentId)
         setStep(resumeRound(match.entries))
       })
       .catch((err) => !cancelled && setError(String(err.message ?? err)))
@@ -73,6 +80,28 @@ export function MatchScreen({
       cancelled = true
     }
   }, [client, matchId])
+
+  useEffect(() => {
+    fetchTournaments(client)
+      .then(setTournaments)
+      .catch(() => setTournaments([]))
+  }, [client])
+
+  const changeTournament = useCallback(
+    async (next: string | null) => {
+      const previous = tournamentId
+      setTournamentId(next)
+      try {
+        await setTournament(client, matchId, next)
+      } catch (err) {
+        setTournamentId(previous)
+        setError(
+          err instanceof Error ? err.message : "Kunne ikke endre turnering",
+        )
+      }
+    },
+    [client, matchId, tournamentId],
+  )
 
   // Save the draft shortly after every change, so each round is live on the site.
   useEffect(() => {
@@ -300,6 +329,12 @@ export function MatchScreen({
                 </Flex>
               </Card>
             ))}
+            <TournamentPicker
+              tournaments={tournaments}
+              value={tournamentId}
+              onChange={changeTournament}
+              disabled={busy}
+            />
             {error && (
               <Card padding={3} tone="critical" radius={2}>
                 <Text size={1}>{error}</Text>

@@ -7,14 +7,19 @@ import {
   type DraftSummary,
   fetchDrafts,
   fetchPlayers,
+  fetchTournaments,
   type PlayerOption,
+  type TournamentOption,
 } from "./matchStore"
+import { TournamentPicker } from "./TournamentPicker"
 import { useStudioClient } from "./useStudioClient"
 
 export function StartScreen({ onOpen }: { onOpen: (matchId: string) => void }) {
   const client = useStudioClient()
   const [players, setPlayers] = useState<PlayerOption[] | null>(null)
   const [drafts, setDrafts] = useState<DraftSummary[]>([])
+  const [tournaments, setTournaments] = useState<TournamentOption[]>([])
+  const [tournamentId, setTournamentId] = useState<string | null>(null)
   /** Selected player ids, in the order they were tapped (= playing order). */
   const [selected, setSelected] = useState<string[]>([])
   const [newName, setNewName] = useState("")
@@ -23,11 +28,21 @@ export function StartScreen({ onOpen }: { onOpen: (matchId: string) => void }) {
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([fetchPlayers(client), fetchDrafts(client)])
-      .then(([loadedPlayers, loadedDrafts]) => {
+    Promise.all([
+      fetchPlayers(client),
+      fetchDrafts(client),
+      fetchTournaments(client),
+    ])
+      .then(([loadedPlayers, loadedDrafts, loadedTournaments]) => {
         if (cancelled) return
         setPlayers(loadedPlayers)
         setDrafts(loadedDrafts)
+        setTournaments(loadedTournaments)
+        // Pre-select the tournament that is running today, if there is one.
+        setTournamentId(
+          loadedTournaments.find((tournament) => tournament.isActive)?._id ??
+            null,
+        )
       })
       .catch((err) => !cancelled && setError(String(err.message ?? err)))
     return () => {
@@ -68,12 +83,12 @@ export function StartScreen({ onOpen }: { onOpen: (matchId: string) => void }) {
       const chosen = selected
         .map((id) => players.find((player) => player._id === id))
         .filter((player): player is PlayerOption => Boolean(player))
-      onOpen(await createDraftMatch(client, chosen))
+      onOpen(await createDraftMatch(client, chosen, tournamentId))
     } catch (err) {
       setError(err instanceof Error ? err.message : "Kunne ikke starte kampen")
       setBusy(false)
     }
-  }, [client, onOpen, players, selected])
+  }, [client, onOpen, players, selected, tournamentId])
 
   if (!players) {
     return (
@@ -156,6 +171,12 @@ export function StartScreen({ onOpen }: { onOpen: (matchId: string) => void }) {
           </Flex>
         </Stack>
       </Card>
+
+      <TournamentPicker
+        tournaments={tournaments}
+        value={tournamentId}
+        onChange={setTournamentId}
+      />
 
       {error && (
         <Card padding={3} tone="critical" radius={2}>
