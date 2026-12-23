@@ -1,0 +1,14 @@
+strict=true
+required = true
+redacted = true
+
+[env.NEXT_PUBLIC_SANITY_DATASET]
+type = "string"
+
+[env.SANITY_API_READ_TOKEN]
+type = "string"
+
+[env.SANITY_REVALIDATE_SECRET]
+type = "string"
+
+[env.NEXT_PUBLIC_SANITY_PROJECT_ID]
