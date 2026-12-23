@@ -34,6 +34,7 @@
     "@radix-ui/react-toggle": "1.2.5",
     "@radix-ui/react-tooltip": "1.5.1",
     "@sanity/client": "^8.18.0",
+    "@sanity/icons": "^5.4.1",
     "@sanity/image-url": "2.2.0",
     "@sanity/ui": "^4.4.17",
     "@sanity/vision": "^7.1.0",
