@@ -9,7 +9,6 @@ export const ActiveLink = ({
   target,
   children,
   className,
-  ...props
 }: {
   href: string
   target?: string

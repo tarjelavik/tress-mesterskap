@@ -1,5 +1,5 @@
 import Image from "next/image"
-import Date from "@/components/date"
+import FormattedDate from "@/components/date"
 import { urlForImage } from "@/lib/sanity.image"
 import type { MatchData } from "@/lib/types"
 import MatchTable from "./match-table"
@@ -31,7 +31,9 @@ export default function Match({ match }: { match: MatchData }) {
           </div>
         )}
         <p className="text-neutral-300 text-xs mt-2">
-          {match.gameStart ? <Date dateString={match.gameStart} /> : null}
+          {match.gameStart ? (
+            <FormattedDate dateString={match.gameStart} />
+          ) : null}
         </p>
       </div>
     </div>

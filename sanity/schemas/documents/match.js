@@ -3,7 +3,7 @@ export default {
   type: "document",
   title: "Match",
   initialValue: () => ({
-    name: "Tresskamp - " + new Date().toLocaleString(),
+    name: `Tresskamp - ${new Date().toLocaleString()}`,
     gameStart: new Date().toISOString(),
   }),
   fields: [

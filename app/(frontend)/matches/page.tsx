@@ -11,7 +11,7 @@ export default async function MatchesPage() {
   const matches = await sanityFetch({
     query: MATCHES_QUERY,
     params: {
-      lastGameStart: new Date().toISOString().split(".")[0] + "Z",
+      lastGameStart: `${new Date().toISOString().split(".")[0]}Z`,
     },
     tags: ["match", "player"],
     preview,

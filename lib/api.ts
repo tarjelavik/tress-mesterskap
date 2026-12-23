@@ -212,8 +212,8 @@ export function getAllLeaderboard(preview?: Preview) {
 }
 
 export function getAllPlayersByYear(year: string | number, preview?: Preview) {
-  const yearStart = new Date(Number(year), 1, 1)
-  const yearEnd = new Date(Number(year), 12, 31)
+  const yearStart = new Date(Number(year), 0, 1)
+  const yearEnd = new Date(Number(year) + 1, 0, 1)
   return sanityFetch({
     query: PLAYERS_BY_YEAR_QUERY,
     params: { yearStart, yearEnd },

@@ -30,7 +30,7 @@ export default async function LeaderBoardByYearPage({
   const leaderboards = await getAllPlayersByYear(year)
   let data = getLeaderboard(leaderboards)
   data = orderBy(data, ["expectedWins"], ["desc"])
-  const isSeasonOver = new Date().getFullYear() > Number.parseInt(year)
+  const isSeasonOver = new Date().getFullYear() > Number.parseInt(year, 10)
 
   return (
     <div className="flex-col flex">

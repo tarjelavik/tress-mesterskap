@@ -1,5 +1,5 @@
 const HTMLpreview = ({ value }) => (
-  // eslint-disable-next-line
+  // biome-ignore lint/security/noDangerouslySetInnerHtml: Studio preview of editor-authored embed HTML
   <div dangerouslySetInnerHTML={{ __html: value.html }} />
 )
 

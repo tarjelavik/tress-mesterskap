@@ -3,7 +3,7 @@
 import { DotFilledIcon } from "@radix-ui/react-icons"
 import { useCallback, useEffect, useRef, useState } from "react"
 import Match from "@/app/(frontend)/matches/_components/match"
-import Date from "@/components/date"
+import FormattedDate from "@/components/date"
 import type { ALL_MATCHES_QUERY_RESULT } from "@/sanity.types"
 import { Badge } from "./ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card"
@@ -206,7 +206,7 @@ export default function LiveStreaming() {
                 </span>
                 {match.gameStart && (
                   <span className="text-xs text-gray-600 dark:text-gray-400">
-                    Startet: <Date dateString={match.gameStart} />
+                    Startet: <FormattedDate dateString={match.gameStart} />
                   </span>
                 )}
               </div>

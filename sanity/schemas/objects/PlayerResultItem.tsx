@@ -47,6 +47,7 @@ export function PlayerResultItem(props: ObjectItemProps<PlayerResult>) {
   const [updateTrigger, setUpdateTrigger] = useState(0)
 
   // Apply pending updates after render
+  // biome-ignore lint/correctness/useExhaustiveDependencies: updateTrigger re-runs the effect to flush the queued patch
   useEffect(() => {
     if (pendingUpdateRef.current) {
       const { patch } = pendingUpdateRef.current
@@ -73,7 +74,7 @@ export function PlayerResultItem(props: ObjectItemProps<PlayerResult>) {
   const handleScoreChange = useCallback(
     (index: number, newValue: string) => {
       const numValue = newValue === "" ? 0 : Number(newValue)
-      if (isNaN(numValue)) return
+      if (Number.isNaN(numValue)) return
 
       const newScore = [...scoreArray]
       newScore[index] = numValue
@@ -114,16 +115,20 @@ export function PlayerResultItem(props: ObjectItemProps<PlayerResult>) {
         <Text size={1} weight="semibold" style={{ minWidth: "60px" }}>
           Scores:
         </Text>
-        {scoreArray.map((score, index) => (
-          <Box key={index} style={{ width: "60px" }}>
-            <TextInput
-              type="number"
-              value={score.toString()}
-              onChange={(e) => handleScoreChange(index, e.currentTarget.value)}
-              style={{ textAlign: "center" }}
-            />
-          </Box>
-        ))}
+        {scoreArray
+          .map((score, index) => ({ round: index + 1, score }))
+          .map(({ round, score }) => (
+            <Box key={round} style={{ width: "60px" }}>
+              <TextInput
+                type="number"
+                value={score.toString()}
+                onChange={(e) =>
+                  handleScoreChange(round - 1, e.currentTarget.value)
+                }
+                style={{ textAlign: "center" }}
+              />
+            </Box>
+          ))}
         <Text
           size={1}
           weight="semibold"

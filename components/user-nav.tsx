@@ -12,7 +12,7 @@ import {
 export async function UserNav() {
   const { isEnabled } = await draftMode()
   const preview = isEnabled
-    ? { token: process.env.SANITY_API_READ_TOKEN! }
+    ? { token: process.env.SANITY_API_READ_TOKEN }
     : undefined
 
   return (
@@ -24,11 +24,7 @@ export async function UserNav() {
         <DropdownMenuGroup>
           <DropdownMenuItem>
             {preview && <a href="/api/disable-draft">Stop previewing drafts</a>}
-            {!preview && (
-              <>
-                <a href="/api/draft">Preview drafts</a>
-              </>
-            )}
+            {!preview && <a href="/api/draft">Preview drafts</a>}
           </DropdownMenuItem>
           <DropdownMenuItem>
             <Link

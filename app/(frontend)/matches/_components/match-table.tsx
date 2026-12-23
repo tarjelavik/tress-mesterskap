@@ -28,117 +28,132 @@ import {
 import { urlForImage } from "@/lib/sanity.image"
 import type { MatchResult } from "@/lib/types"
 
+const CARD_ICONS = {
+  GiCard10Clubs,
+  GiCard3Clubs,
+  GiCard3Diamonds,
+  GiCard3Spades,
+  GiCard4Diamonds,
+  GiCard5Clubs,
+  GiCard5Diamonds,
+  GiCard5Hearts,
+  GiCard6Diamonds,
+  GiCard7Diamonds,
+  GiCard9Clubs,
+  GiCard9Diamonds,
+  GiCard9Hearts,
+  GiCardJackClubs,
+  GiCardQueenClubs,
+}
+
+type CardId = keyof typeof CARD_ICONS
+type CardRow = (CardId | "-1")[]
+
 // Round card definitions
-const roundCards = [
+const roundCards: (CardRow[] | null)[] = [
   null, // Round 0 (empty)
   [
-    [GiCard5Diamonds, GiCard5Clubs, GiCard5Hearts],
-    [GiCard9Diamonds, GiCard9Clubs, GiCard9Hearts],
+    ["GiCard5Diamonds", "GiCard5Clubs", "GiCard5Hearts"],
+    ["GiCard9Diamonds", "GiCard9Clubs", "GiCard9Hearts"],
   ],
   [
-    [GiCard5Diamonds, GiCard5Clubs, GiCard5Hearts],
-    [GiCard9Clubs, GiCard10Clubs, GiCardJackClubs, GiCardQueenClubs],
+    ["GiCard5Diamonds", "GiCard5Clubs", "GiCard5Hearts"],
+    ["GiCard9Clubs", "GiCard10Clubs", "GiCardJackClubs", "GiCardQueenClubs"],
   ],
   [
-    [GiCard5Diamonds, GiCard5Clubs, GiCard5Hearts],
-    [GiCard9Diamonds, GiCard9Clubs, GiCard9Hearts],
-    [GiCard3Diamonds, GiCard3Clubs, GiCard3Spades],
+    ["GiCard5Diamonds", "GiCard5Clubs", "GiCard5Hearts"],
+    ["GiCard9Diamonds", "GiCard9Clubs", "GiCard9Hearts"],
+    ["GiCard3Diamonds", "GiCard3Clubs", "GiCard3Spades"],
   ],
   [
-    [GiCard9Clubs, GiCard10Clubs, GiCardJackClubs, GiCardQueenClubs],
-    [GiCard4Diamonds, GiCard5Diamonds, GiCard6Diamonds, GiCard7Diamonds],
+    ["GiCard9Clubs", "GiCard10Clubs", "GiCardJackClubs", "GiCardQueenClubs"],
+    [
+      "GiCard4Diamonds",
+      "GiCard5Diamonds",
+      "GiCard6Diamonds",
+      "GiCard7Diamonds",
+    ],
   ],
   [
-    [GiCard5Diamonds, GiCard5Clubs, GiCard5Hearts],
-    [GiCard9Diamonds, GiCard9Clubs, GiCard9Hearts],
-    [GiCard9Clubs, GiCard10Clubs, GiCardJackClubs, GiCardQueenClubs],
+    ["GiCard5Diamonds", "GiCard5Clubs", "GiCard5Hearts"],
+    ["GiCard9Diamonds", "GiCard9Clubs", "GiCard9Hearts"],
+    ["GiCard9Clubs", "GiCard10Clubs", "GiCardJackClubs", "GiCardQueenClubs"],
     ["-1"],
   ],
 ]
 
-function RoundHeader({ roundNumber }: { roundNumber: number }) {
+function CardRows({
+  rows,
+  className,
+}: {
+  rows: CardRow[]
+  className?: string
+}) {
   const iconsSize = "22px"
+
+  return (
+    <div className={className}>
+      {rows.map((row) => {
+        const rowKey = row.join("-")
+
+        // Handle special case for '-1' (round 5)
+        if (row.length === 1 && row[0] === "-1") {
+          return (
+            <div
+              key={rowKey}
+              className="text-sm text-gray-600 dark:text-gray-400 mt-1"
+            >
+              +1
+            </div>
+          )
+        }
+
+        return (
+          <div key={rowKey} className="flex">
+            {row.map((id, iconIndex) => {
+              if (id === "-1") return null
+              const CardIcon = CARD_ICONS[id]
+              return (
+                <CardIcon
+                  key={id}
+                  size={iconsSize}
+                  style={iconIndex > 0 ? { marginLeft: "-2px" } : {}}
+                />
+              )
+            })}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function RoundHeader({ roundNumber }: { roundNumber: number }) {
   const cards = roundCards[roundNumber]
 
   if (!cards) {
     return <span>{roundNumber}</span>
   }
 
-  // Render card icons (for md only, hidden on lg+)
-  const renderCardIcons = () => {
-    return (
-      <div>
-        {cards.map((row, rowIndex) => {
-          // Handle special case for '-1' (round 5)
-          if (row.length === 1 && row[0] === "-1") {
-            return (
-              <div
-                key={rowIndex}
-                className="text-sm text-gray-600 dark:text-gray-400 mt-1"
-              >
-                +1
-              </div>
-            )
-          }
-
-          return (
-            <div key={rowIndex} className="flex">
-              {row.map((CardIcon, iconIndex) => (
-                <CardIcon
-                  key={iconIndex}
-                  size={iconsSize}
-                  style={iconIndex > 0 ? { marginLeft: "-2px" } : {}}
-                />
-              ))}
-            </div>
-          )
-        })}
-      </div>
-    )
-  }
-
   return (
     <>
       {/* Show card icons on md only (hidden on lg+) */}
-      <div className="hidden md:block lg:hidden">{renderCardIcons()}</div>
+      <CardRows rows={cards} className="hidden md:block lg:hidden" />
 
       {/* Show number with info icon on sm and below, and lg and above */}
       <div className="flex items-center gap-1 md:hidden lg:flex">
         <span className="font-semibold">{roundNumber}</span>
         <Popover>
           <PopoverTrigger asChild>
-            <button className="inline-flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 p-1 transition-colors">
+            <button
+              type="button"
+              className="inline-flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 p-1 transition-colors"
+            >
               <InfoIcon className="h-3 w-3 text-gray-500 dark:text-gray-400" />
             </button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-3" align="start">
-            <div className="space-y-2">
-              {cards.map((row, rowIndex) => {
-                // Handle special case for '-1' (round 5)
-                if (row.length === 1 && row[0] === "-1") {
-                  return (
-                    <div
-                      key={rowIndex}
-                      className="text-sm text-gray-600 dark:text-gray-400 mt-1"
-                    >
-                      +1
-                    </div>
-                  )
-                }
-
-                return (
-                  <div key={rowIndex} className="flex">
-                    {row.map((CardIcon, iconIndex) => (
-                      <CardIcon
-                        key={iconIndex}
-                        size={iconsSize}
-                        style={iconIndex > 0 ? { marginLeft: "-2px" } : {}}
-                      />
-                    ))}
-                  </div>
-                )
-              })}
-            </div>
+            <CardRows rows={cards} className="space-y-2" />
           </PopoverContent>
         </Popover>
       </div>
@@ -148,25 +163,24 @@ function RoundHeader({ roundNumber }: { roundNumber: number }) {
 
 export default function MatchTable({ data }: { data: MatchResult[] | null }) {
   const headers = [
-    "",
-    <RoundHeader key="round-1" roundNumber={1} />,
-    <RoundHeader key="round-2" roundNumber={2} />,
-    <RoundHeader key="round-3" roundNumber={3} />,
-    <RoundHeader key="round-4" roundNumber={4} />,
-    <RoundHeader key="round-5" roundNumber={5} />,
-    "Totalt",
+    { key: "player", label: "" },
+    ...[1, 2, 3, 4, 5].map((roundNumber) => ({
+      key: `round-${roundNumber}`,
+      label: <RoundHeader roundNumber={roundNumber} />,
+    })),
+    { key: "total", label: "Totalt" },
   ]
 
   const headerRow = (
     <thead>
       <tr>
-        {headers.map((head, index) => (
+        {headers.map((head) => (
           <th
             style={{ verticalAlign: "bottom" }}
             className="px-2 py-1"
-            key={index}
+            key={head.key}
           >
-            {head}
+            {head.label}
           </th>
         ))}
       </tr>
@@ -249,14 +263,16 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
             )}
           </div>
         </td>
-        {score.map((round, roundIndex) => (
-          <td
-            className={`border dark:border-gray-700 px-2 py-1 text-sm dark:text-gray-100 ${getBackgroundColor(round)}`}
-            key={roundIndex}
-          >
-            {getScoreDisplay(round)}
-          </td>
-        ))}
+        {score
+          .map((value, roundIndex) => ({ round: roundIndex + 1, value }))
+          .map(({ round: roundNumber, value: round }) => (
+            <td
+              className={`border dark:border-gray-700 px-2 py-1 text-sm dark:text-gray-100 ${getBackgroundColor(round)}`}
+              key={roundNumber}
+            >
+              {getScoreDisplay(round)}
+            </td>
+          ))}
         <td
           className={`border dark:border-gray-700 px-2 py-1 text-sm dark:text-gray-100 ${result.isWinner ? "font-bold text-yellow-900 dark:text-yellow-100 bg-yellow-300 dark:bg-yellow-600" : ""}`}
         >

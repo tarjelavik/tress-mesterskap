@@ -3,7 +3,7 @@ export default {
   type: "document",
   title: "Cup",
   initialValue: () => ({
-    name: "Cup - " + new Date().toLocaleString(),
+    name: `Cup - ${new Date().toLocaleString()}`,
   }),
   fields: [
     {

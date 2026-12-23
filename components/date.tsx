@@ -1,7 +1,7 @@
 import { format, parseISO } from "date-fns"
 import { nb } from "date-fns/locale"
 
-export default function Date({ dateString }) {
+export default function FormattedDate({ dateString }: { dateString: string }) {
   const date = parseISO(dateString)
   return (
     <time dateTime={dateString}>

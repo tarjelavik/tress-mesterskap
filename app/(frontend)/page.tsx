@@ -33,7 +33,7 @@ const draftMatchesQuery = defineQuery(`
   }`)
 
 export default async function Home() {
-  const live = await sanityFetch({ query: draftMatchesQuery })
+  await sanityFetch({ query: draftMatchesQuery })
 
   return (
     <>

@@ -110,7 +110,7 @@ export async function GET() {
               )
 
               // Only process if it's a draft match
-              if (mutatedMatchId && mutatedMatchId.startsWith("drafts.")) {
+              if (mutatedMatchId?.startsWith("drafts.")) {
                 // Longer delay to ensure data is fully committed to the database
                 await new Promise((resolve) => setTimeout(resolve, 500))
 

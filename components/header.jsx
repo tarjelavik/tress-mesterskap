@@ -16,10 +16,13 @@ export default function Header() {
           </span>
         </a>
         <button
+          type="button"
           onClick={handleClick}
           className="focus:outline-none inline-flex p-2 rounded lg:hidden ml-auto outline-none"
         >
           <svg
+            role="img"
+            aria-label="Meny"
             className="w-6 h-6"
             fill="none"
             stroke="currentColor"
