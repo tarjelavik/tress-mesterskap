@@ -1,4 +1,7 @@
-import { Metadata } from "next"
+import { orderBy } from "lodash"
+import type { Metadata } from "next"
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
 import {
   Table,
   TableBody,
@@ -9,32 +12,31 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { getAllLeaderboard, getMatchesByYear } from "@/lib/api"
-import Link from 'next/link'
-import { getLeaderboard } from '@/lib/functions'
-import { orderBy } from 'lodash'
-import { Button } from '@/components/ui/button'
+import { getLeaderboard } from "@/lib/functions"
 
 export const metadata: Metadata = {
   title: "Resultatliste",
-  description: "Resultatliste for VM i tress (på Vaksdal)."
+  description: "Resultatliste for VM i tress (på Vaksdal).",
 }
 
 export default async function LeaderBoardPage() {
-  const leaderboard = await getAllLeaderboard();
+  const leaderboard = await getAllLeaderboard()
   const years = await getMatchesByYear()
-  let data = getLeaderboard(leaderboard);
-  data = orderBy(data, ["expectedWins"], ["desc"]);
+  let data = getLeaderboard(leaderboard)
+  data = orderBy(data, ["expectedWins"], ["desc"])
 
   return (
     <div className="flex-col flex">
       <div className="flex-1 space-y-4 p-8 pt-0 min-h-screen">
         <h2 className="text-3xl font-bold tracking-tight">Resultatliste</h2>
         <div className="flex flex-wrap gap-4 items-baseline space-y-2">
-          {years ? years.map((year: number) => (
-            <Button key={year} variant="outline" asChild>
-              <Link href={`/leaderboard/${year}`}>{year}</Link>
-            </Button>
-          )) : null}
+          {years
+            ? years.map((year) => (
+                <Button key={year} variant="outline" asChild>
+                  <Link href={`/leaderboard/${year}`}>{year}</Link>
+                </Button>
+              ))
+            : null}
         </div>
         <div className="grid gap-4 md:grid-cols-1">
           <Table>
@@ -58,9 +60,7 @@ export default async function LeaderBoardPage() {
                     <Link as={`/players/${player._id}`} href="/players/[slug]">
                       {player.name}
                     </Link>
-                    {index === 0 && (
-                      " ⭐"
-                    )}
+                    {index === 0 && " ⭐"}
                   </TableCell>
                   <TableCell className="col-span-2 self-center">
                     {player.wins} / {player.played}

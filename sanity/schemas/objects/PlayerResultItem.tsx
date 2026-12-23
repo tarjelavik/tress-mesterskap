@@ -1,12 +1,11 @@
-
-import {ObjectItemProps, PatchEvent, set} from 'sanity'
-import {Box, Flex, TextInput, Stack, Text, Switch} from '@sanity/ui'
-import {useDocumentPane} from 'sanity/desk'
-import {useCallback, useMemo, useRef, useEffect, useState} from 'react'
+import { Box, Flex, Stack, Switch, Text, TextInput } from "@sanity/ui"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { type ObjectItemProps, PatchEvent, set } from "sanity"
+import { useDocumentPane } from "sanity/_dangerously_use_private_internals_that_do_not_follow_semver/structure"
 
 type PlayerResult = {
   _key: string
-  player?: {_ref: string}
+  player?: { _ref: string }
   isWinner?: boolean
   score?: number[]
 }
@@ -14,16 +13,14 @@ type PlayerResult = {
 // Helper to safely call onChange, suppressing flushSync warnings
 function safeOnChange(
   onChange: (patch: PatchEvent) => void,
-  patch: PatchEvent
+  patch: PatchEvent,
 ) {
   try {
     onChange(patch)
-  } catch (error: any) {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : ""
     // Suppress flushSync warnings - they're harmless when functionality works
-    if (
-      error?.message?.includes('flushSync') ||
-      error?.message?.includes('lifecycle method')
-    ) {
+    if (message.includes("flushSync") || message.includes("lifecycle method")) {
       // Retry after a microtask if it's a flushSync error
       queueMicrotask(() => {
         try {
@@ -40,19 +37,20 @@ function safeOnChange(
 }
 
 export function PlayerResultItem(props: ObjectItemProps<PlayerResult>) {
-  const {value, path} = props
+  const { value, path } = props
 
   // Item props don't have `onChange`, but we can get it from useDocumentPane()
-  const {onChange} = useDocumentPane()
-  
+  const { onChange } = useDocumentPane()
+
   // Queue updates to avoid calling onChange during render
-  const pendingUpdateRef = useRef<{patch: PatchEvent} | null>(null)
+  const pendingUpdateRef = useRef<{ patch: PatchEvent } | null>(null)
   const [updateTrigger, setUpdateTrigger] = useState(0)
-  
+
   // Apply pending updates after render
+  // biome-ignore lint/correctness/useExhaustiveDependencies: updateTrigger re-runs the effect to flush the queued patch
   useEffect(() => {
     if (pendingUpdateRef.current) {
-      const {patch} = pendingUpdateRef.current
+      const { patch } = pendingUpdateRef.current
       pendingUpdateRef.current = null
       // Use setTimeout to ensure we're outside the render cycle
       const timeoutId = setTimeout(() => {
@@ -75,12 +73,12 @@ export function PlayerResultItem(props: ObjectItemProps<PlayerResult>) {
 
   const handleScoreChange = useCallback(
     (index: number, newValue: string) => {
-      const numValue = newValue === '' ? 0 : Number(newValue)
-      if (isNaN(numValue)) return
+      const numValue = newValue === "" ? 0 : Number(newValue)
+      if (Number.isNaN(numValue)) return
 
       const newScore = [...scoreArray]
       newScore[index] = numValue
-      const scorePath = [...path, 'score']
+      const scorePath = [...path, "score"]
 
       // Queue the update to be applied after render
       pendingUpdateRef.current = {
@@ -88,13 +86,13 @@ export function PlayerResultItem(props: ObjectItemProps<PlayerResult>) {
       }
       setUpdateTrigger((prev) => prev + 1)
     },
-    [scoreArray, path]
+    [scoreArray, path],
   )
 
   const handleWinnerToggle = useCallback(
     (event: { currentTarget: { checked: boolean } }) => {
       const nextValue = event.currentTarget.checked
-      const winnerPath = [...path, 'isWinner']
+      const winnerPath = [...path, "isWinner"]
 
       // Queue the update to be applied after render
       pendingUpdateRef.current = {
@@ -102,42 +100,53 @@ export function PlayerResultItem(props: ObjectItemProps<PlayerResult>) {
       }
       setUpdateTrigger((prev) => prev + 1)
     },
-    [path]
+    [path],
   )
 
   const scoreTotal = scoreArray.reduce((sum, val) => sum + val, 0)
 
   return (
-    <Stack space={3} padding={2}>
+    <Stack gap={3} padding={2}>
       {/* Default render for player reference and other fields */}
       <Box>{props.renderDefault(props)}</Box>
 
       {/* Inline score editing */}
       <Flex gap={2} align="center" wrap="wrap">
-        <Text size={1} weight="semibold" style={{minWidth: '60px'}}>
+        <Text size={1} weight="semibold" style={{ minWidth: "60px" }}>
           Scores:
         </Text>
-        {scoreArray.map((score, index) => (
-          <Box key={index} style={{width: '60px'}}>
-            <TextInput
-              type="number"
-              value={score.toString()}
-              onChange={(e) => handleScoreChange(index, e.currentTarget.value)}
-              style={{textAlign: 'center'}}
-            />
-          </Box>
-        ))}
-        <Text size={1} weight="semibold" style={{minWidth: '40px', textAlign: 'right'}}>
+        {scoreArray
+          .map((score, index) => ({ round: index + 1, score }))
+          .map(({ round, score }) => (
+            <Box key={round} style={{ width: "60px" }}>
+              <TextInput
+                type="number"
+                value={score.toString()}
+                onChange={(e) =>
+                  handleScoreChange(round - 1, e.currentTarget.value)
+                }
+                style={{ textAlign: "center" }}
+              />
+            </Box>
+          ))}
+        <Text
+          size={1}
+          weight="semibold"
+          style={{ minWidth: "40px", textAlign: "right" }}
+        >
           = {scoreTotal}
         </Text>
       </Flex>
 
       {/* Winner toggle */}
       <Flex gap={2} align="center">
-        <Text size={1} weight="semibold" style={{minWidth: '60px'}}>
+        <Text size={1} weight="semibold" style={{ minWidth: "60px" }}>
           Winner:
         </Text>
-        <Switch checked={value?.isWinner || false} onChange={handleWinnerToggle} />
+        <Switch
+          checked={value?.isWinner || false}
+          onChange={handleWinnerToggle}
+        />
       </Flex>
     </Stack>
   )

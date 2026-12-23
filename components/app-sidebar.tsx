@@ -1,28 +1,19 @@
 "use client"
 
-import * as React from "react"
-import {
-  ListOrdered,
-  PiIcon,
-  SpadeIcon,
-  Club,
-  Users,
-} from "lucide-react"
-
-import { NavMain } from "@/components/nav-main"
+import { Club, ListOrdered, SpadeIcon, TrophyIcon, Users } from "lucide-react"
+import type * as React from "react"
 import { ModeToggle } from "@/components/mode-toggle"
+import { NavMain } from "@/components/nav-main"
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
-  SidebarRail,
   SidebarMenu,
-  SidebarMenuItem,
   SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarRail,
 } from "@/components/ui/sidebar"
-import Link from "next/link"
-import { TrophyIcon } from 'lucide-react'
 
 // This is sample data.
 const data = {
@@ -47,7 +38,7 @@ const data = {
       url: "/tournaments",
       icon: TrophyIcon,
     },
-  ]
+  ],
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {

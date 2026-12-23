@@ -1,9 +1,15 @@
-import { SidebarTrigger } from '@/components/ui/sidebar'
-import { Separator } from '@/components/ui/separator'
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
-import { ChevronRight, SpadeIcon, ListOrderedIcon } from 'lucide-react'
-import YearSwitcher from '@/components/year-switcher'
-import { getMatchesByYear } from '@/lib/api'
+import { ChevronRight, ListOrderedIcon, SpadeIcon } from "lucide-react"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import { Separator } from "@/components/ui/separator"
+import { SidebarTrigger } from "@/components/ui/sidebar"
+import YearSwitcher from "@/components/year-switcher"
+import { getMatchesByYear } from "@/lib/api"
 
 export default async function LeaderboardLayout({
   children,
@@ -34,7 +40,10 @@ export default async function LeaderboardLayout({
                 <ChevronRight />
               </BreadcrumbSeparator>
               <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink href="/leaderboard" className="flex items-center gap-2">
+                <BreadcrumbLink
+                  href="/leaderboard"
+                  className="flex items-center gap-2"
+                >
                   <ListOrderedIcon className="size-4" />
                   Resultatliste
                 </BreadcrumbLink>

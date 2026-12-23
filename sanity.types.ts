@@ -12,6 +12,14 @@
  * ---------------------------------------------------------------------------------
  */
 
+export declare const internalGroqTypeReferenceTo: unique symbol;
+
+type ArrayOf<T> = Array<
+  T & {
+    _key: string;
+  }
+>;
+
 // Source: schema.json
 export type PageReference = {
   _ref: string;
@@ -271,7 +279,7 @@ export type Tournament = {
   name?: string;
   start?: string;
   end?: string;
-  games?: Array<MatchReference | CupReference>;
+  games?: ArrayOf<MatchReference | CupReference>;
   mainRepresentation?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -346,6 +354,61 @@ export type Match = {
   description?: string;
 };
 
+export type SanityReleaseMetadata = {
+  _type: "sanity.releaseMetadata";
+  title?: string;
+  description?: string;
+  releaseType?: "asap" | "scheduled" | "undecided";
+  intendedPublishAt?: string;
+  cardinality?: "many" | "one";
+};
+
+export type SystemRelease = {
+  _id: string;
+  _type: "system.release";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  state?:
+    | "active"
+    | "archiving"
+    | "unarchiving"
+    | "archived"
+    | "published"
+    | "publishing"
+    | "scheduled"
+    | "scheduling";
+  error?: {
+    message?: string;
+  };
+  publishAt?: string;
+  publishedAt?: string;
+  metadata?: SanityReleaseMetadata;
+  finalDocumentStates?: Array<{
+    id?: string;
+    _key: string;
+  }>;
+  userId?: string;
+};
+
+export type MediaFolderReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "media.folder";
+};
+
+export type MediaFolder = {
+  _id: string;
+  _type: "media.folder";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  parent?: MediaFolderReference;
+};
+
 export type MediaTag = {
   _id: string;
   _type: "media.tag";
@@ -388,6 +451,7 @@ export type SanityImageMetadata = {
   palette?: SanityImagePalette;
   lqip?: string;
   blurHash?: string;
+  thumbHash?: string;
   hasAlpha?: boolean;
   isOpaque?: boolean;
 };
@@ -478,6 +542,10 @@ export type AllSanitySchemaTypes =
   | TournamentReference
   | Cup
   | Match
+  | SanityReleaseMetadata
+  | SystemRelease
+  | MediaFolderReference
+  | MediaFolder
   | MediaTag
   | SanityImagePaletteSwatch
   | SanityImagePalette
@@ -488,4 +556,482 @@ export type AllSanitySchemaTypes =
   | SanityImageAsset
   | Geopoint;
 
-export declare const internalGroqTypeReferenceTo: unique symbol;
+// Source: app/(frontend)/page.tsx
+// Variable: draftMatchesQuery
+// Query: *[_type == "match" && _id in path("drafts.*")] {    _id,    name,    gameStart,    results[]{      player->{_id, name, mainRepresentation},      isWinner,      score    }  }
+export type DraftMatchesQueryResult = Array<{
+  _id: string;
+  name: string | null;
+  gameStart: string | null;
+  results: Array<{
+    player: {
+      _id: string;
+      name: string | null;
+      mainRepresentation: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      } | null;
+    } | null;
+    isWinner: boolean | null;
+    score: Array<number> | null;
+  }> | null;
+}>;
+
+// Source: app/api/draft-matches/stream/route.ts
+// Variable: liveStreamingQuery
+// Query: *[_type == "match"] | order(gameStart desc) {    _id,  _type,  name,  gameStart,  results[]{    player->{_id, name, mainRepresentation},    isWinner,    score  },  description,  mainRepresentation}
+export type LiveStreamingQueryResult = Array<{
+  _id: string;
+  _type: "match";
+  name: string | null;
+  gameStart: string | null;
+  results: Array<{
+    player: {
+      _id: string;
+      name: string | null;
+      mainRepresentation: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      } | null;
+    } | null;
+    isWinner: boolean | null;
+    score: Array<number> | null;
+  }> | null;
+  description: string | null;
+  mainRepresentation: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+}>;
+
+// Source: lib/api.ts
+// Variable: PLAYER_QUERY
+// Query: *[_type == "player" && _id == $id]{    _id,  name,  description,  mainRepresentation,  "games": *[_type=='match' && references(^._id)]| order(gameStart asc) {    _id,    name,    gameStart,    results[]{      player,       isWinner,      score    }  }}
+export type PLAYER_QUERY_RESULT = Array<{
+  _id: string;
+  name: string | null;
+  description: string | null;
+  mainRepresentation: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  games: Array<{
+    _id: string;
+    name: string | null;
+    gameStart: string | null;
+    results: Array<{
+      player: PlayerReference | null;
+      isWinner: boolean | null;
+      score: Array<number> | null;
+    }> | null;
+  }>;
+}>;
+
+// Source: lib/api.ts
+// Variable: PLAYERS_QUERY
+// Query: *[_type == "player"] | order(name asc){  _id,  name,  mainRepresentation,  "games": count(*[_type=='match' && references(^._id)])}
+export type PLAYERS_QUERY_RESULT = Array<{
+  _id: string;
+  name: string | null;
+  mainRepresentation: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  games: number;
+}>;
+
+// Source: lib/api.ts
+// Variable: MATCHES_QUERY
+// Query: *[_type == "match" && (gameStart < $lastGameStart )] | order(gameStart desc) [0...25]{      _id,  _type,  name,  gameStart,  results[]{    player->{_id, name, mainRepresentation},    isWinner,    score  },  description,  mainRepresentation  }
+export type MATCHES_QUERY_RESULT = Array<{
+  _id: string;
+  _type: "match";
+  name: string | null;
+  gameStart: string | null;
+  results: Array<{
+    player: {
+      _id: string;
+      name: string | null;
+      mainRepresentation: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      } | null;
+    } | null;
+    isWinner: boolean | null;
+    score: Array<number> | null;
+  }> | null;
+  description: string | null;
+  mainRepresentation: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+}>;
+
+// Source: lib/api.ts
+// Variable: PLAYERS_BY_YEAR_QUERY
+// Query: *[_type == "player"] | order(name desc){  _id,  name,  mainRepresentation,  "games": *[_type=='match' && (gameStart >= $yearStart && gameStart < $yearEnd) && references(^._id)]| order(gameStart asc) {    _id,    name,    gameStart,    results[] {      player,       isWinner,      score    }  }}
+export type PLAYERS_BY_YEAR_QUERY_RESULT = Array<{
+  _id: string;
+  name: string | null;
+  mainRepresentation: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  games: Array<{
+    _id: string;
+    name: string | null;
+    gameStart: string | null;
+    results: Array<{
+      player: PlayerReference | null;
+      isWinner: boolean | null;
+      score: Array<number> | null;
+    }> | null;
+  }>;
+}>;
+
+// Source: lib/api.ts
+// Variable: MATCH_QUERY
+// Query: *[_type in ["match", "cup"] && _id == $id]{    _id,  _type,  name,  gameStart,  results[]{    player->{_id, name, mainRepresentation},    isWinner,    score  },  description,  mainRepresentation}
+export type MATCH_QUERY_RESULT = Array<
+  | {
+      _id: string;
+      _type: "cup";
+      name: string | null;
+      gameStart: null;
+      results: null;
+      description: string | null;
+      mainRepresentation: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      } | null;
+    }
+  | {
+      _id: string;
+      _type: "match";
+      name: string | null;
+      gameStart: string | null;
+      results: Array<{
+        player: {
+          _id: string;
+          name: string | null;
+          mainRepresentation: {
+            asset?: SanityImageAssetReference;
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            _type: "image";
+          } | null;
+        } | null;
+        isWinner: boolean | null;
+        score: Array<number> | null;
+      }> | null;
+      description: string | null;
+      mainRepresentation: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      } | null;
+    }
+>;
+
+// Source: lib/api.ts
+// Variable: TOURNAMENT_QUERY
+// Query: *[_type == "tournament" && _id == $id]{    _id,  name,  gameStart,  "matches": *[_type in ['match', 'cup'] && references(^._id)]| order(gameStart asc) {      _id,  _type,  name,  gameStart,  results[]{    player->{_id, name, mainRepresentation},    isWinner,    score  },  description,  mainRepresentation  },  description,  mainRepresentation}
+export type TOURNAMENT_QUERY_RESULT = Array<{
+  _id: string;
+  name: string | null;
+  gameStart: null;
+  matches: Array<
+    | {
+        _id: string;
+        _type: "cup";
+        name: string | null;
+        gameStart: null;
+        results: null;
+        description: string | null;
+        mainRepresentation: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        } | null;
+      }
+    | {
+        _id: string;
+        _type: "match";
+        name: string | null;
+        gameStart: string | null;
+        results: Array<{
+          player: {
+            _id: string;
+            name: string | null;
+            mainRepresentation: {
+              asset?: SanityImageAssetReference;
+              media?: unknown;
+              hotspot?: SanityImageHotspot;
+              crop?: SanityImageCrop;
+              _type: "image";
+            } | null;
+          } | null;
+          isWinner: boolean | null;
+          score: Array<number> | null;
+        }> | null;
+        description: string | null;
+        mainRepresentation: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        } | null;
+      }
+  >;
+  description: string | null;
+  mainRepresentation: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+}>;
+
+// Source: lib/api.ts
+// Variable: MATCHES_FOR_HOME_QUERY
+// Query: *[_type == "match"] | order(gameStart desc) [0...5] {    _id,  _type,  name,  gameStart,  results[]{    player->{_id, name, mainRepresentation},    isWinner,    score  },  description,  mainRepresentation}
+export type MATCHES_FOR_HOME_QUERY_RESULT = Array<{
+  _id: string;
+  _type: "match";
+  name: string | null;
+  gameStart: string | null;
+  results: Array<{
+    player: {
+      _id: string;
+      name: string | null;
+      mainRepresentation: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      } | null;
+    } | null;
+    isWinner: boolean | null;
+    score: Array<number> | null;
+  }> | null;
+  description: string | null;
+  mainRepresentation: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+}>;
+
+// Source: lib/api.ts
+// Variable: ALL_MATCHES_QUERY
+// Query: *[_type == "match"] | order(gameStart desc){    _id,  _type,  name,  gameStart,  results[]{    player->{_id, name, mainRepresentation},    isWinner,    score  },  description,  mainRepresentation}
+export type ALL_MATCHES_QUERY_RESULT = Array<{
+  _id: string;
+  _type: "match";
+  name: string | null;
+  gameStart: string | null;
+  results: Array<{
+    player: {
+      _id: string;
+      name: string | null;
+      mainRepresentation: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      } | null;
+    } | null;
+    isWinner: boolean | null;
+    score: Array<number> | null;
+  }> | null;
+  description: string | null;
+  mainRepresentation: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+}>;
+
+// Source: lib/api.ts
+// Variable: ALL_TOURNAMENTS_QUERY
+// Query: *[_type == "tournament"] | order(end desc){    _id,  name,  gameStart,  "matches": *[_type in ['match', 'cup'] && references(^._id)]| order(gameStart asc) {      _id,  _type,  name,  gameStart,  results[]{    player->{_id, name, mainRepresentation},    isWinner,    score  },  description,  mainRepresentation  },  description,  mainRepresentation}
+export type ALL_TOURNAMENTS_QUERY_RESULT = Array<{
+  _id: string;
+  name: string | null;
+  gameStart: null;
+  matches: Array<
+    | {
+        _id: string;
+        _type: "cup";
+        name: string | null;
+        gameStart: null;
+        results: null;
+        description: string | null;
+        mainRepresentation: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        } | null;
+      }
+    | {
+        _id: string;
+        _type: "match";
+        name: string | null;
+        gameStart: string | null;
+        results: Array<{
+          player: {
+            _id: string;
+            name: string | null;
+            mainRepresentation: {
+              asset?: SanityImageAssetReference;
+              media?: unknown;
+              hotspot?: SanityImageHotspot;
+              crop?: SanityImageCrop;
+              _type: "image";
+            } | null;
+          } | null;
+          isWinner: boolean | null;
+          score: Array<number> | null;
+        }> | null;
+        description: string | null;
+        mainRepresentation: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        } | null;
+      }
+  >;
+  description: string | null;
+  mainRepresentation: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+}>;
+
+// Source: lib/api.ts
+// Variable: LEADERBOARD_QUERY
+// Query: *[_type == "player"] | order(name desc){  _id,  name,  mainRepresentation,  "games": *[_type=='match' && references(^._id)] {    _id,    name,    gameStart,    results[]{      player,      isWinner,      score    }  }}
+export type LEADERBOARD_QUERY_RESULT = Array<{
+  _id: string;
+  name: string | null;
+  mainRepresentation: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  games: Array<{
+    _id: string;
+    name: string | null;
+    gameStart: string | null;
+    results: Array<{
+      player: PlayerReference | null;
+      isWinner: boolean | null;
+      score: Array<number> | null;
+    }> | null;
+  }>;
+}>;
+
+// Source: lib/api.ts
+// Variable: PLAYERS_BY_TOURNAMENT_QUERY
+// Query: *[_type == "player"] | order(name desc){  _id,  name,  mainRepresentation,  "games": *[_type in ['match'] && references(^._id) && references($id)]| order(gameStart asc) {    _id,    name,    gameStart,    results[]{      player,      isWinner,      score    }  }}
+export type PLAYERS_BY_TOURNAMENT_QUERY_RESULT = Array<{
+  _id: string;
+  name: string | null;
+  mainRepresentation: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  games: Array<{
+    _id: string;
+    name: string | null;
+    gameStart: string | null;
+    results: Array<{
+      player: PlayerReference | null;
+      isWinner: boolean | null;
+      score: Array<number> | null;
+    }> | null;
+  }>;
+}>;
+
+// Source: lib/api.ts
+// Variable: MATCH_YEARS_QUERY
+// Query: *[_type == "match"]{  gameStart}
+export type MATCH_YEARS_QUERY_RESULT = Array<{
+  gameStart: string | null;
+}>;
+
+// Query TypeMap
+declare global {
+  interface SanityQueries {
+    '\n  *[_type == "match" && _id in path("drafts.*")] {\n    _id,\n    name,\n    gameStart,\n    results[]{\n      player->{_id, name, mainRepresentation},\n      isWinner,\n      score\n    }\n  }': DraftMatchesQueryResult;
+    '*[_type == "match"] | order(gameStart desc) {\n  \n  _id,\n  _type,\n  name,\n  gameStart,\n  results[]{\n    player->{_id, name, mainRepresentation},\n    isWinner,\n    score\n  },\n  description,\n  mainRepresentation\n\n}': LiveStreamingQueryResult;
+    '\n*[_type == "player" && _id == $id]{\n  \n  _id,\n  name,\n  description,\n  mainRepresentation,\n  "games": *[_type==\'match\' && references(^._id)]| order(gameStart asc) {\n    _id,\n    name,\n    gameStart,\n    results[]{\n      player, \n      isWinner,\n      score\n    }\n  }\n\n}': PLAYER_QUERY_RESULT;
+    '\n*[_type == "player"] | order(name asc){\n  _id,\n  name,\n  mainRepresentation,\n  "games": count(*[_type==\'match\' && references(^._id)])\n}': PLAYERS_QUERY_RESULT;
+    '\n  *[_type == "match" && (gameStart < $lastGameStart )] | order(gameStart desc) [0...25]{\n    \n  _id,\n  _type,\n  name,\n  gameStart,\n  results[]{\n    player->{_id, name, mainRepresentation},\n    isWinner,\n    score\n  },\n  description,\n  mainRepresentation\n\n  }': MATCHES_QUERY_RESULT;
+    '*[_type == "player"] | order(name desc){\n  _id,\n  name,\n  mainRepresentation,\n  "games": *[_type==\'match\' && (gameStart >= $yearStart && gameStart < $yearEnd) && references(^._id)]| order(gameStart asc) {\n    _id,\n    name,\n    gameStart,\n    results[] {\n      player, \n      isWinner,\n      score\n    }\n  }\n}': PLAYERS_BY_YEAR_QUERY_RESULT;
+    '\n*[_type in ["match", "cup"] && _id == $id]{\n  \n  _id,\n  _type,\n  name,\n  gameStart,\n  results[]{\n    player->{_id, name, mainRepresentation},\n    isWinner,\n    score\n  },\n  description,\n  mainRepresentation\n\n}': MATCH_QUERY_RESULT;
+    "\n*[_type == \"tournament\" && _id == $id]{\n  \n  _id,\n  name,\n  gameStart,\n  \"matches\": *[_type in ['match', 'cup'] && references(^._id)]| order(gameStart asc) {\n    \n  _id,\n  _type,\n  name,\n  gameStart,\n  results[]{\n    player->{_id, name, mainRepresentation},\n    isWinner,\n    score\n  },\n  description,\n  mainRepresentation\n\n  },\n  description,\n  mainRepresentation\n\n}": TOURNAMENT_QUERY_RESULT;
+    '\n*[_type == "match"] | order(gameStart desc) [0...5] {\n  \n  _id,\n  _type,\n  name,\n  gameStart,\n  results[]{\n    player->{_id, name, mainRepresentation},\n    isWinner,\n    score\n  },\n  description,\n  mainRepresentation\n\n}': MATCHES_FOR_HOME_QUERY_RESULT;
+    '\n*[_type == "match"] | order(gameStart desc){\n  \n  _id,\n  _type,\n  name,\n  gameStart,\n  results[]{\n    player->{_id, name, mainRepresentation},\n    isWinner,\n    score\n  },\n  description,\n  mainRepresentation\n\n}': ALL_MATCHES_QUERY_RESULT;
+    "\n*[_type == \"tournament\"] | order(end desc){\n  \n  _id,\n  name,\n  gameStart,\n  \"matches\": *[_type in ['match', 'cup'] && references(^._id)]| order(gameStart asc) {\n    \n  _id,\n  _type,\n  name,\n  gameStart,\n  results[]{\n    player->{_id, name, mainRepresentation},\n    isWinner,\n    score\n  },\n  description,\n  mainRepresentation\n\n  },\n  description,\n  mainRepresentation\n\n}": ALL_TOURNAMENTS_QUERY_RESULT;
+    '\n*[_type == "player"] | order(name desc){\n  _id,\n  name,\n  mainRepresentation,\n  "games": *[_type==\'match\' && references(^._id)] {\n    _id,\n    name,\n    gameStart,\n    results[]{\n      player,\n      isWinner,\n      score\n    }\n  }\n}': LEADERBOARD_QUERY_RESULT;
+    '\n*[_type == "player"] | order(name desc){\n  _id,\n  name,\n  mainRepresentation,\n  "games": *[_type in [\'match\'] && references(^._id) && references($id)]| order(gameStart asc) {\n    _id,\n    name,\n    gameStart,\n    results[]{\n      player,\n      isWinner,\n      score\n    }\n  }\n}': PLAYERS_BY_TOURNAMENT_QUERY_RESULT;
+    '\n*[_type == "match"]{\n  gameStart\n}': MATCH_YEARS_QUERY_RESULT;
+  }
+}
+// Lets @sanity/client releases that predate the global registry read it too
+declare module "@sanity/client" {
+  interface SanityQueries extends globalThis.SanityQueries {}
+}

@@ -1,6 +1,6 @@
-import { revalidateTag } from 'next/cache'
-import { type NextRequest, NextResponse } from 'next/server'
-import { parseBody } from 'next-sanity/webhook'
+import { revalidateTag } from "next/cache"
+import { type NextRequest, NextResponse } from "next/server"
+import { parseBody } from "next-sanity/webhook"
 
 type WebhookPayload = {
   tags: string[]
@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
   try {
     if (!process.env.SANITY_REVALIDATE_SECRET) {
       return new Response(
-        'Missing environment variable SANITY_REVALIDATE_SECRET',
+        "Missing environment variable SANITY_REVALIDATE_SECRET",
         { status: 500 },
       )
     }
@@ -22,17 +22,17 @@ export async function POST(req: NextRequest) {
     )
 
     if (!isValidSignature) {
-      const message = 'Invalid signature'
+      const message = "Invalid signature"
       return new Response(JSON.stringify({ message, isValidSignature, body }), {
         status: 401,
       })
     } else if (!Array.isArray(body?.tags) || !body.tags.length) {
-      const message = 'Bad Request'
+      const message = "Bad Request"
       return new Response(JSON.stringify({ message, body }), { status: 400 })
     }
 
     body.tags.forEach((tag) => {
-      revalidateTag(tag, 'max')
+      revalidateTag(tag, "max")
     })
 
     return NextResponse.json({ body })
@@ -41,4 +41,3 @@ export async function POST(req: NextRequest) {
     return new Response((err as Error).message, { status: 500 })
   }
 }
-

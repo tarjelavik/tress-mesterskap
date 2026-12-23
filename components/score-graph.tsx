@@ -1,20 +1,27 @@
-'use client'
+"use client"
 
 import {
-  Chart as ChartJS,
   CategoryScale,
+  type ChartData,
+  Chart as ChartJS,
+  Legend,
   LinearScale,
-  PointElement,
   LineElement,
+  PointElement,
   Title,
   Tooltip,
-  Legend,
-  ChartData,
-} from 'chart.js';
-import { Line } from "react-chartjs-2";
-import { getResultScoreSeries } from "../lib/functions";
+} from "chart.js"
+import { Line } from "react-chartjs-2"
+import { getResultScoreSeries } from "../lib/functions"
+import type { Game } from "../lib/types"
 
-export default function ScoreGraph({ player, games }: { player: any, games: any }) {
+export default function ScoreGraph({
+  player,
+  games,
+}: {
+  player: string
+  games: Game[]
+}) {
   ChartJS.register(
     CategoryScale,
     LinearScale,
@@ -22,18 +29,18 @@ export default function ScoreGraph({ player, games }: { player: any, games: any 
     LineElement,
     Title,
     Tooltip,
-    Legend
-  );
+    Legend,
+  )
 
   const options = {
     responsive: true,
     maintainAspectRatio: false,
-    type: 'line',
-  };
-  const data = getResultScoreSeries(player, games) as ChartData<'line'>;
+    type: "line",
+  }
+  const data = getResultScoreSeries(player, games) as ChartData<"line">
   return (
     <div className="w-full h-[300px] sm:h-[400px]">
       <Line data={data} options={options} />
     </div>
-  );
+  )
 }

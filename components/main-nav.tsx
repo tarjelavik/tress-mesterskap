@@ -1,5 +1,5 @@
 import { cn } from "@/components/lib/utils"
-import { ActiveLink } from './active-link'
+import { ActiveLink } from "./active-link"
 
 export function MainNav({
   className,

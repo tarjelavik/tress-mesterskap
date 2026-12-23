@@ -1,11 +1,12 @@
-import Match from './match';
+import type { MatchData } from "@/lib/types"
+import Match from "./match"
 
-export function Matches({ matches }: { matches: any }) {
+export function Matches({ matches }: { matches: MatchData[] }) {
   return (
     <div className="grid grid-cols-1 gap-4">
-      {matches.map((match: any) => (
+      {matches.map((match) => (
         <Match key={match._id} match={match} />
       ))}
     </div>
-  );
+  )
 }

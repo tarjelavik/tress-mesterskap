@@ -1,4 +1,9 @@
-import { Metadata } from "next"
+import { orderBy } from "lodash"
+import { TrophyIcon } from "lucide-react"
+import type { Metadata } from "next"
+import Link from "next/link"
+import PlayerImage from "@/app/(frontend)/players/_components/player-image"
+import { Card, CardContent } from "@/components/ui/card"
 import {
   Table,
   TableBody,
@@ -8,31 +13,32 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { Card, CardContent } from "@/components/ui/card"
-import { TrophyIcon } from "lucide-react"
 import { getAllPlayersByYear } from "@/lib/api"
-import Link from 'next/link'
-import { getLeaderboard } from '@/lib/functions'
-import { orderBy } from 'lodash'
-import PlayerImage from '@/app/(frontend)/players/_components/player-image'
+import { getLeaderboard } from "@/lib/functions"
 
 export const metadata: Metadata = {
   title: "Resultatliste",
-  description: "Resultatliste for VM i tress (på Vaksdal)."
+  description: "Resultatliste for VM i tress (på Vaksdal).",
 }
 
-export default async function LeaderBoardByYearPage({ params }: { params: Promise<{ year: string }> }) {
+export default async function LeaderBoardByYearPage({
+  params,
+}: {
+  params: Promise<{ year: string }>
+}) {
   const { year } = await params
-  const leaderboards = await getAllPlayersByYear(year);
-  let data = getLeaderboard(leaderboards);
-  data = orderBy(data, ["expectedWins"], ["desc"]);
-  const isSeasonOver = new Date().getFullYear() > Number.parseInt(year)
+  const leaderboards = await getAllPlayersByYear(year)
+  let data = getLeaderboard(leaderboards)
+  data = orderBy(data, ["expectedWins"], ["desc"])
+  const isSeasonOver = new Date().getFullYear() > Number.parseInt(year, 10)
 
   return (
     <div className="flex-col flex">
       <div className="flex-1 space-y-4 p-8 pt-0 min-h-screen">
         <div className="flex items-center justify-between space-y-2">
-          <h2 className="text-3xl font-bold tracking-tight">Resultatliste {year}</h2>
+          <h2 className="text-3xl font-bold tracking-tight">
+            Resultatliste {year}
+          </h2>
         </div>
         <div className="grid gap-4 md:grid-cols-1">
           {isSeasonOver ? (
@@ -44,7 +50,10 @@ export default async function LeaderBoardByYearPage({ params }: { params: Promis
                       <div className="relative">
                         <div className="absolute inset-0 bg-gradient-to-br from-amber-300 to-yellow-500 dark:from-amber-600/60 dark:to-yellow-600/60 rounded-full blur-lg opacity-30 dark:opacity-20"></div>
                         <div className="relative bg-gradient-to-br from-amber-300 to-yellow-500 dark:from-amber-600/70 dark:to-yellow-600/70 p-4 rounded-full shadow-lg">
-                          <TrophyIcon className="w-12 h-12 text-white dark:text-amber-100" strokeWidth={2} />
+                          <TrophyIcon
+                            className="w-12 h-12 text-white dark:text-amber-100"
+                            strokeWidth={2}
+                          />
                         </div>
                       </div>
                     </div>
@@ -57,7 +66,6 @@ export default async function LeaderBoardByYearPage({ params }: { params: Promis
                           <div className="group w-full h-full rounded-full overflow-hidden shadow-md ring ring-amber-100 dark:ring-amber-800/50">
                             {data[0].image && (
                               <PlayerImage
-                                slug={data[0].slug}
                                 title={data[0].name}
                                 url={data[0].image}
                               />
@@ -100,9 +108,7 @@ export default async function LeaderBoardByYearPage({ params }: { params: Promis
                     <Link as={`/players/${player._id}`} href="/players/[slug]">
                       {player.name}
                     </Link>
-                    {index === 0 && (
-                      " ⭐"
-                    )}
+                    {index === 0 && " ⭐"}
                   </TableCell>
                   <TableCell className="col-span-2 self-center">
                     {player.wins} / {player.played}

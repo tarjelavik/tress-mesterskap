@@ -1,28 +1,30 @@
-"use client";
+"use client"
 
-import { cx } from 'class-variance-authority';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { cx } from "class-variance-authority"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 
 export const ActiveLink = ({
   href,
   target,
   children,
   className,
-  ...props
 }: {
-  href: string;
-  target?: string;
-  children: React.ReactNode;
-  className?: string;
+  href: string
+  target?: string
+  children: React.ReactNode
+  className?: string
 }) => {
-  const currentRoute = usePathname();
+  const currentRoute = usePathname()
   return (
-    <Link href={href}
+    <Link
+      href={href}
       target={target}
-      className={cx(currentRoute === href
-        ? ""
-        : "text-muted-foreground", className)}>
+      className={cx(
+        currentRoute === href ? "" : "text-muted-foreground",
+        className,
+      )}
+    >
       {children}
     </Link>
   )

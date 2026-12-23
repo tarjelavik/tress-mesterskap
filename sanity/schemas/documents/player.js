@@ -1,32 +1,32 @@
 export default {
-  name: 'player',
-  type: 'document',
-  title: 'Player',
+  name: "player",
+  type: "document",
+  title: "Player",
   fields: [
     {
-      name: 'name',
-      type: 'string',
-      title: 'Name',
+      name: "name",
+      type: "string",
+      title: "Name",
     },
     {
-      name: 'mainRepresentation',
-      type: 'image',
-      title: 'Image',
-      description: 'Image of player',
+      name: "mainRepresentation",
+      type: "image",
+      title: "Image",
+      description: "Image of player",
       options: {
         hotspot: true,
       },
     },
     {
-      name: 'description',
-      type: 'text',
-      title: 'Description',
+      name: "description",
+      type: "text",
+      title: "Description",
     },
   ],
   preview: {
     select: {
-      title: 'name',
-      media: 'mainRepresentation',
+      title: "name",
+      media: "mainRepresentation",
     },
   },
 }

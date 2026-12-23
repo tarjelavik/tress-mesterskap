@@ -1,14 +1,20 @@
-import type { Metadata } from 'next'
-import PlayerSwitcher from '@/components/player-switcher'
-import { getAllPlayers } from '@/lib/api'
-import { SidebarTrigger } from '@/components/ui/sidebar'
-import { Separator } from '@/components/ui/separator'
-import { Breadcrumb, BreadcrumbSeparator, BreadcrumbItem, BreadcrumbLink, BreadcrumbList } from '@/components/ui/breadcrumb'
-import { ChevronRight, SpadeIcon, UsersIcon } from 'lucide-react'
+import { ChevronRight, SpadeIcon, UsersIcon } from "lucide-react"
+import type { Metadata } from "next"
+import PlayerSwitcher from "@/components/player-switcher"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import { Separator } from "@/components/ui/separator"
+import { SidebarTrigger } from "@/components/ui/sidebar"
+import { getAllPlayers } from "@/lib/api"
 
 export const metadata: Metadata = {
-  title: 'VM i tress',
-  description: 'VM i tress (på Vaksdal)',
+  title: "VM i tress",
+  description: "VM i tress (på Vaksdal)",
 }
 
 export default async function PlayerLayout({
@@ -41,7 +47,10 @@ export default async function PlayerLayout({
                 <ChevronRight />
               </BreadcrumbSeparator>
               <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink href="/players" className="flex items-center gap-2">
+                <BreadcrumbLink
+                  href="/players"
+                  className="flex items-center gap-2"
+                >
                   <UsersIcon className="size-4" />
                   Spillere
                 </BreadcrumbLink>

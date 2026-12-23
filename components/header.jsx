@@ -1,12 +1,11 @@
-import Link from "next/link";
-import { useState } from "react";
+import { useState } from "react"
 
 export default function Header() {
-  const [active, setActive] = useState(false);
+  const [active, setActive] = useState(false)
 
   const handleClick = () => {
-    setActive(!active);
-  };
+    setActive(!active)
+  }
 
   return (
     <header>
@@ -17,10 +16,13 @@ export default function Header() {
           </span>
         </a>
         <button
+          type="button"
           onClick={handleClick}
           className="focus:outline-none inline-flex p-2 rounded lg:hidden ml-auto outline-none"
         >
           <svg
+            role="img"
+            aria-label="Meny"
             className="w-6 h-6"
             fill="none"
             stroke="currentColor"
@@ -37,8 +39,9 @@ export default function Header() {
         </button>
 
         <div
-          className={`${active ? "" : "hidden"
-            }   w-full lg:inline-flex lg:grow lg:w-auto lg:gap-x-2`}
+          className={`${
+            active ? "" : "hidden"
+          }   w-full lg:inline-flex lg:grow lg:w-auto lg:gap-x-2`}
         >
           <div className="lg:inline-flex lg:w-auto w-full lg: py-2 rounded items-center justify-center">
             <a className="block" href="/leaderboard">
@@ -63,5 +66,5 @@ export default function Header() {
         </div>
       </nav>
     </header>
-  );
+  )
 }

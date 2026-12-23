@@ -1,5 +1,6 @@
-import { Skeleton } from "@/components/ui/skeleton"
 import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { skeletonKeys } from "@/lib/skeleton"
 
 export default function loading() {
   return (
@@ -9,8 +10,11 @@ export default function loading() {
           <Skeleton className="h-9 w-32" />
         </div>
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-          {[...Array(12)].map((_, i) => (
-            <Card key={i} className="flex flex-col h-full border rounded-xl shadow-xl aspect-[63/100] overflow-hidden">
+          {skeletonKeys(12).map((key) => (
+            <Card
+              key={key}
+              className="flex flex-col h-full border rounded-xl shadow-xl aspect-[63/100] overflow-hidden"
+            >
               <div className="flex flex-row justify-between items-center gap-3 p-3 shrink-0">
                 <Skeleton className="w-8 h-8 rounded-full" />
                 <Skeleton className="h-4 w-24" />
@@ -29,4 +33,3 @@ export default function loading() {
     </div>
   )
 }
-

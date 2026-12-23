@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { skeletonKeys } from "@/lib/skeleton"
 
 export default function loading() {
   return (
@@ -27,8 +28,8 @@ export default function loading() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {[...Array(10)].map((_, i) => (
-                <TableRow key={i}>
+              {skeletonKeys(10).map((key) => (
+                <TableRow key={key}>
                   <TableCell>
                     <Skeleton className="h-5 w-6" />
                   </TableCell>
@@ -53,4 +54,3 @@ export default function loading() {
     </div>
   )
 }
-

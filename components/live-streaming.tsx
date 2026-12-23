@@ -1,28 +1,31 @@
-'use client'
+"use client"
 
-import { useEffect, useState, useRef, useCallback } from 'react'
-import Match from '@/app/(frontend)/matches/_components/match'
-import Date from '@/components/date'
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
-import { Badge } from './ui/badge'
-import { DotFilledIcon } from '@radix-ui/react-icons'
+import { DotFilledIcon } from "@radix-ui/react-icons"
+import { useCallback, useEffect, useRef, useState } from "react"
+import Match from "@/app/(frontend)/matches/_components/match"
+import FormattedDate from "@/components/date"
+import type { ALL_MATCHES_QUERY_RESULT } from "@/sanity.types"
+import { Badge } from "./ui/badge"
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card"
 
-async function fetchDraftMatches() {
+type DraftMatch = ALL_MATCHES_QUERY_RESULT[number]
+
+async function fetchDraftMatches(): Promise<DraftMatch[]> {
   try {
-    const response = await fetch('/api/draft-matches')
+    const response = await fetch("/api/draft-matches")
     if (!response.ok) {
-      throw new Error('Failed to fetch draft matches')
+      throw new Error("Failed to fetch draft matches")
     }
     const data = await response.json()
     return data.matches || []
   } catch (error) {
-    console.error('Error fetching draft matches:', error)
+    console.error("Error fetching draft matches:", error)
     return []
   }
 }
 
 // Helper to compare if matches are actually different
-function matchesEqual(a: any[], b: any[]): boolean {
+function matchesEqual(a: DraftMatch[], b: DraftMatch[]): boolean {
   if (a.length !== b.length) return false
   return a.every((match, index) => {
     const other = b[index]
@@ -30,8 +33,8 @@ function matchesEqual(a: any[], b: any[]): boolean {
     // Deep compare results if they exist
     if (match.results && other.results) {
       if (match.results.length !== other.results.length) return false
-      return match.results.every((result: any, i: number) => {
-        const otherResult = other.results[i]
+      return match.results.every((result, i) => {
+        const otherResult = other.results?.[i]
         return (
           result.player?._id === otherResult?.player?._id &&
           JSON.stringify(result.score) === JSON.stringify(otherResult?.score) &&
@@ -44,16 +47,16 @@ function matchesEqual(a: any[], b: any[]): boolean {
 }
 
 export default function LiveStreaming() {
-  const [matches, setMatches] = useState<any[]>([])
+  const [matches, setMatches] = useState<DraftMatch[]>([])
   const [isConnected, setIsConnected] = useState(false)
   const eventSourceRef = useRef<EventSource | null>(null)
   const pollIntervalRef = useRef<NodeJS.Timeout | null>(null)
 
-  const updateMatches = useCallback((newMatches: any[]) => {
+  const updateMatches = useCallback((newMatches: DraftMatch[]) => {
     setMatches((prevMatches) => {
       // Only update if matches actually changed
       if (!matchesEqual(prevMatches, newMatches)) {
-        console.log('Matches updated:', newMatches.length, 'matches')
+        console.log("Matches updated:", newMatches.length, "matches")
         return newMatches
       }
       return prevMatches
@@ -63,67 +66,77 @@ export default function LiveStreaming() {
   useEffect(() => {
     // Fallback: Initial fetch of draft matches
     fetchDraftMatches().then((draftMatches) => {
-      console.log('Initial draft matches:', draftMatches)
+      console.log("Initial draft matches:", draftMatches)
       updateMatches(draftMatches)
     })
 
     // Set up Server-Sent Events for real-time updates
     try {
-      const eventSource = new EventSource('/api/draft-matches/stream')
+      const eventSource = new EventSource("/api/draft-matches/stream")
       eventSourceRef.current = eventSource
 
       eventSource.onopen = () => {
-        console.log('SSE connection opened')
+        console.log("SSE connection opened")
         setIsConnected(true)
       }
 
       eventSource.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data)
-          console.log('SSE message received:', data.type, 'with', data.matches?.length || 0, 'matches')
+          console.log(
+            "SSE message received:",
+            data.type,
+            "with",
+            data.matches?.length || 0,
+            "matches",
+          )
 
-          if (data.type === 'initial' || data.type === 'update') {
+          if (data.type === "initial" || data.type === "update") {
             updateMatches(data.matches || [])
             setIsConnected(true)
-          } else if (data.type === 'disconnect') {
+          } else if (data.type === "disconnect") {
             setIsConnected(false)
-          } else if (data.type === 'reconnect') {
+          } else if (data.type === "reconnect") {
             setIsConnected(true)
             if (data.matches) {
               updateMatches(data.matches)
             }
           }
         } catch (error) {
-          console.error('Error parsing SSE message:', error)
+          console.error("Error parsing SSE message:", error)
         }
       }
 
       eventSource.onerror = (error) => {
-        console.error('SSE error:', error)
+        console.error("SSE error:", error)
         setIsConnected(false)
 
         // Fallback to polling if SSE fails
         if (!pollIntervalRef.current) {
           pollIntervalRef.current = setInterval(() => {
-            fetchDraftMatches().then((draftMatches) => {
-              updateMatches(draftMatches)
-              setIsConnected(true)
-            }).catch(() => {
-              setIsConnected(false)
-            })
+            fetchDraftMatches()
+              .then((draftMatches) => {
+                updateMatches(draftMatches)
+                setIsConnected(true)
+              })
+              .catch(() => {
+                setIsConnected(false)
+              })
           }, 2000)
         }
       }
     } catch (error) {
-      console.error('Error setting up SSE, falling back to polling:', error)
+      console.error("Error setting up SSE, falling back to polling:", error)
       // Fallback to polling if SSE is not supported
       pollIntervalRef.current = setInterval(() => {
-        fetchDraftMatches().then((draftMatches) => {
-          updateMatches(draftMatches)
-          setIsConnected(true)
-        }).catch(() => {
-          setIsConnected(false)
-        })
+        fetchDraftMatches()
+          .then((draftMatches) => {
+            updateMatches(draftMatches)
+            setIsConnected(true)
+          })
+          .catch(() => {
+            setIsConnected(false)
+          })
       }, 2000)
     }
 
@@ -144,14 +157,15 @@ export default function LiveStreaming() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className='flex gap-2 items-center justify-between'>
+          <CardTitle className="flex gap-2 items-center justify-between">
             Live-strømming
-            <Badge
-              variant='outline'
-              className='flex pl-0'
-            >
-              {isConnected ? <DotFilledIcon className='size-8 text-green-500 animate-pulse' /> : <DotFilledIcon className='size-8 text-red-500 animate-pulse' />}
-              {isConnected ? 'Tilkoblet' : 'Frakoblet'}
+            <Badge variant="outline" className="flex pl-0">
+              {isConnected ? (
+                <DotFilledIcon className="size-8 text-green-500 animate-pulse" />
+              ) : (
+                <DotFilledIcon className="size-8 text-red-500 animate-pulse" />
+              )}
+              {isConnected ? "Tilkoblet" : "Frakoblet"}
             </Badge>
           </CardTitle>
         </CardHeader>
@@ -165,16 +179,17 @@ export default function LiveStreaming() {
   }
 
   return (
-    <Card className='flex flex-col justify-between rounded-lg flex-shrink-0'>
+    <Card className="flex flex-col justify-between rounded-lg flex-shrink-0">
       <CardHeader>
-        <CardTitle className='flex gap-2 items-center justify-between'>
+        <CardTitle className="flex gap-2 items-center justify-between">
           Live-strømming
-          <Badge
-            variant='outline'
-            className='flex pl-0'
-          >
-            {isConnected ? <DotFilledIcon className='size-8 text-green-500 animate-pulse' /> : <DotFilledIcon className='size-8 text-red-500 animate-pulse' />}
-            {isConnected ? 'Tilkoblet' : 'Frakoblet'}
+          <Badge variant="outline" className="flex pl-0">
+            {isConnected ? (
+              <DotFilledIcon className="size-8 text-green-500 animate-pulse" />
+            ) : (
+              <DotFilledIcon className="size-8 text-red-500 animate-pulse" />
+            )}
+            {isConnected ? "Tilkoblet" : "Frakoblet"}
           </Badge>
         </CardTitle>
       </CardHeader>
@@ -191,7 +206,7 @@ export default function LiveStreaming() {
                 </span>
                 {match.gameStart && (
                   <span className="text-xs text-gray-600 dark:text-gray-400">
-                    Startet: <Date dateString={match.gameStart} />
+                    Startet: <FormattedDate dateString={match.gameStart} />
                   </span>
                 )}
               </div>

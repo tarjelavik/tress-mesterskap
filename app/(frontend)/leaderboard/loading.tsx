@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { skeletonKeys } from "@/lib/skeleton"
 
 export default function loading() {
   return (
@@ -14,8 +15,8 @@ export default function loading() {
       <div className="flex-1 space-y-4 p-8 pt-0 min-h-screen">
         <Skeleton className="h-9 w-48" />
         <div className="flex flex-wrap gap-4 items-baseline space-y-2">
-          {[...Array(5)].map((_, i) => (
-            <Skeleton key={i} className="h-10 w-16" />
+          {skeletonKeys(5).map((key) => (
+            <Skeleton key={key} className="h-10 w-16" />
           ))}
         </div>
         <div className="grid gap-4 md:grid-cols-1">
@@ -30,8 +31,8 @@ export default function loading() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {[...Array(10)].map((_, i) => (
-                <TableRow key={i}>
+              {skeletonKeys(10).map((key) => (
+                <TableRow key={key}>
                   <TableCell>
                     <Skeleton className="h-5 w-6" />
                   </TableCell>
@@ -56,4 +57,3 @@ export default function loading() {
     </div>
   )
 }
-

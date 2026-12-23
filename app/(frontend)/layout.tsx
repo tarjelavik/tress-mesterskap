@@ -1,16 +1,16 @@
-import '@/app/globals.css'
-import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
-import { SidebarInset } from "@/components/ui/sidebar"
-import { AppSidebar } from "@/components/app-sidebar"
+import "@/app/globals.css"
 import { Analytics } from "@vercel/analytics/next"
-import { ThemeProvider } from '@/components/providers/theme-provider'
+import type { Metadata } from "next"
+import { Inter } from "next/font/google"
+import { AppSidebar } from "@/components/app-sidebar"
+import { ThemeProvider } from "@/components/providers/theme-provider"
+import { SidebarInset } from "@/components/ui/sidebar"
 
-const inter = Inter({ subsets: ['latin'] })
+const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: 'VM i tress',
-  description: 'VM i tress (på Vaksdal)',
+  title: "VM i tress",
+  description: "VM i tress (på Vaksdal)",
 }
 
 export default function RootLayout({
@@ -31,9 +31,7 @@ export default function RootLayout({
           <SidebarInset>
             <div className="flex flex-1 flex-col">
               <div className="@container/main flex flex-1 flex-col gap-2">
-                <div className="flex flex-col gap-4 md:gap-6">
-                  {children}
-                </div>
+                <div className="flex flex-col gap-4 md:gap-6">{children}</div>
               </div>
             </div>
           </SidebarInset>
