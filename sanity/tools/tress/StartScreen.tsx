@@ -173,16 +173,16 @@ export function StartScreen({ onOpen }: { onOpen: (matchId: string) => void }) {
               >
                 <Flex align="center" gap={3}>
                   <PlayerAvatar name={player.name} imageUrl={player.imageUrl} />
-                  <Text size={2} weight={isSelected ? "semibold" : "regular"}>
-                    {player.name}
-                  </Text>
-                  <Flex flex={1} justify="flex-end">
-                    {isSelected && (
-                      <Text size={2} weight="bold">
-                        {position + 1}
-                      </Text>
-                    )}
-                  </Flex>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <Text size={2} weight={isSelected ? "semibold" : "regular"}>
+                      {player.name}
+                    </Text>
+                  </div>
+                  {isSelected && (
+                    <Text size={2} weight="bold">
+                      {position + 1}
+                    </Text>
+                  )}
                 </Flex>
               </Card>
             )
