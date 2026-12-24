@@ -59,7 +59,7 @@ function Index({
 
 export default function Players({ players }: { players: PlayerListItem[] }) {
   return (
-    <section className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+    <section className="grid grid-cols-1 gap-5 min-[380px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
       {players.map((player) => {
         const hash = hashOf(player._id)
         const suit = SUITS[hash % SUITS.length]
@@ -68,7 +68,7 @@ export default function Players({ players }: { players: PlayerListItem[] }) {
           <Link
             key={player._id}
             href={`/players/${player._id}`}
-            className="@container group block"
+            className="@container group mx-auto block w-full max-w-[17rem] min-[380px]:max-w-none"
             aria-label={`${player.name}, ${player.games} spill`}
           >
             {/* A real card is 63 × 88 mm: 5 : 7. It stays light in dark mode, like paper. */}
