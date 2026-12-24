@@ -119,6 +119,15 @@ export const ALL_MATCHES_QUERY = defineQuery(`
   ${matchFields}
 }`)
 
+/**
+ * Matches that are being played right now: unpublished drafts that were started
+ * recently. Older drafts are abandoned matches or corrections to old results.
+ */
+export const LIVE_MATCHES_QUERY = defineQuery(`
+*[_type == "match" && _id in path("drafts.**") && gameStart > $since] | order(gameStart desc) {
+  ${matchFields}
+}`)
+
 export const ALL_TOURNAMENTS_QUERY = defineQuery(`
 *[_type == "tournament"] | order(end desc){
   ${tournamentFields}

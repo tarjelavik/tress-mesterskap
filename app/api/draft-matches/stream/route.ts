@@ -1,218 +1,71 @@
-import { createClient, defineQuery } from "next-sanity"
-import { ALL_MATCHES_QUERY } from "@/lib/api"
-import { apiVersion, dataset, projectId } from "@/sanity/env"
+import { liveHub } from "@/lib/liveServer"
 
-const matchFields = `
-  _id,
-  _type,
-  name,
-  gameStart,
-  results[]{
-    player->{_id, name, mainRepresentation},
-    isWinner,
-    score
-  },
-  description,
-  mainRepresentation
-`
+export const dynamic = "force-dynamic"
+// The longest a stream may stay open on Vercel. We close a little before that and
+// let the browser reconnect, so it never hits the platform's hard cut-off.
+export const maxDuration = 300
 
-const liveStreamingQuery =
-  defineQuery(`*[_type == "match"] | order(gameStart desc) {
-  ${matchFields}
-}`)
+const STREAM_LIFETIME_MS = 280_000
+const HEARTBEAT_MS = 20_000
+const RECONNECT_DELAY_MS = 2_000
 
-export async function GET() {
+export async function GET(request: Request) {
   const encoder = new TextEncoder()
+  let cleanup: (close?: boolean) => void = () => {}
 
-  let subscription: { unsubscribe(): void } | null = null
-
-  const stream = new ReadableStream({
-    async start(controller) {
-      const client = createClient({
-        apiVersion,
-        dataset,
-        projectId,
-        useCdn: false,
-        perspective: "raw",
-        token: process.env.SANITY_API_READ_TOKEN,
-        ignoreBrowserTokenWarning: true,
-      })
-
-      // Helper function to fetch and send draft matches
-      const fetchAndSendDraftMatches = async () => {
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      let closed = false
+      const send = (text: string) => {
+        if (closed) return
         try {
-          // Create a fresh client instance to avoid any caching
-          const freshClient = createClient({
-            apiVersion,
-            dataset,
-            projectId,
-            useCdn: false,
-            perspective: "raw",
-            token: process.env.SANITY_API_READ_TOKEN,
-            ignoreBrowserTokenWarning: true,
-          })
-
-          const allMatches = await freshClient.fetch(ALL_MATCHES_QUERY)
-
-          const draftMatches = (allMatches || []).filter((match) =>
-            match._id?.startsWith("drafts."),
-          )
-          console.log("Fetched", draftMatches.length, "draft matches")
-          return draftMatches
-        } catch (error) {
-          console.error("Error fetching draft matches:", error)
-          return []
+          controller.enqueue(encoder.encode(text))
+        } catch {
+          cleanup()
         }
       }
 
-      // Helper to safely enqueue data
-      const safeEnqueue = (data: string) => {
-        try {
-          controller.enqueue(encoder.encode(data))
-        } catch (error) {
-          if ((error as NodeJS.ErrnoException).code === "ERR_INVALID_STATE") {
-            console.warn("Controller already closed, skipping enqueue")
-          } else {
-            throw error
-          }
-        }
-      }
+      // Tell the browser how long to wait before reconnecting.
+      send(`retry: ${RECONNECT_DELAY_MS}\n\n`)
 
-      // Send initial data
-      try {
-        const draftMatches = await fetchAndSendDraftMatches()
-        safeEnqueue(
-          `data: ${JSON.stringify({ type: "initial", matches: draftMatches })}\n\n`,
-        )
-      } catch (error) {
-        console.error("Error sending initial data:", error)
-        // Don't close controller here, let it continue
-      }
+      const unsubscribe = liveHub.subscribe((matches) =>
+        send(`data: ${JSON.stringify({ type: "update", matches })}\n\n`),
+      )
+      // Named events are invisible to onmessage but let the client see the
+      // connection is alive, and stop idle proxies from closing it.
+      const heartbeat = setInterval(
+        () => send("event: ping\ndata: {}\n\n"),
+        HEARTBEAT_MS,
+      )
+      const lifetime = setTimeout(() => cleanup(true), STREAM_LIFETIME_MS)
 
-      // Set up live subscription
-      subscription = client
-        .listen(liveStreamingQuery, {
-          includeResult: true,
-          includePreviousRevision: false,
-        })
-        .subscribe(async (update) => {
+      cleanup = (close = false) => {
+        if (closed) return
+        closed = true
+        clearInterval(heartbeat)
+        clearTimeout(lifetime)
+        unsubscribe()
+        if (close) {
           try {
-            console.log("Sanity update received:", update.type)
-
-            // Handle all mutation types
-            if (update.type === "mutation") {
-              const mutatedMatchId = update.result?._id || update.documentId
-              console.log(
-                "Mutation detected for:",
-                mutatedMatchId,
-                "transition:",
-                update.transition,
-              )
-
-              // Only process if it's a draft match
-              if (mutatedMatchId?.startsWith("drafts.")) {
-                // Longer delay to ensure data is fully committed to the database
-                await new Promise((resolve) => setTimeout(resolve, 500))
-
-                // Always refetch all draft matches to ensure we get the latest data
-                // This is more reliable than trying to merge individual matches
-                try {
-                  const draftMatches = await fetchAndSendDraftMatches()
-
-                  // Log all players' scores from the updated match if found
-                  const updatedMatch = draftMatches.find(
-                    (m) => m._id === mutatedMatchId,
-                  )
-                  if (updatedMatch) {
-                    console.log("Updated match found - all scores:")
-                    updatedMatch.results?.forEach((result, index) => {
-                      console.log(
-                        `  Player ${index + 1} (${result.player?.name || "unknown"}):`,
-                        result.score,
-                      )
-                    })
-                  } else {
-                    console.log(
-                      "Updated match not found in draft list (may have been published)",
-                    )
-                  }
-
-                  console.log(
-                    "Sending update with",
-                    draftMatches.length,
-                    "draft matches",
-                  )
-                  safeEnqueue(
-                    `data: ${JSON.stringify({ type: "update", matches: draftMatches })}\n\n`,
-                  )
-                } catch (err) {
-                  console.error("Error refetching matches after mutation:", err)
-                }
-              } else {
-                // Not a draft match (was published), refetch all to get current state
-                try {
-                  const draftMatches = await fetchAndSendDraftMatches()
-                  safeEnqueue(
-                    `data: ${JSON.stringify({ type: "update", matches: draftMatches })}\n\n`,
-                  )
-                } catch (err) {
-                  console.error("Error refetching matches:", err)
-                }
-              }
-            } else if (update.type === "welcome") {
-              console.log("Welcome message, sending initial data...")
-              try {
-                const draftMatches = await fetchAndSendDraftMatches()
-                safeEnqueue(
-                  `data: ${JSON.stringify({ type: "update", matches: draftMatches })}\n\n`,
-                )
-              } catch (err) {
-                console.error("Error refetching matches:", err)
-              }
-            } else if (update.type === "disconnect") {
-              console.log("Disconnect event")
-              safeEnqueue(`data: ${JSON.stringify({ type: "disconnect" })}\n\n`)
-            } else if (update.type === "reconnect") {
-              console.log("Reconnect event, refetching...")
-              try {
-                const draftMatches = await fetchAndSendDraftMatches()
-                safeEnqueue(
-                  `data: ${JSON.stringify({ type: "update", matches: draftMatches })}\n\n`,
-                )
-              } catch (err) {
-                console.error("Error refetching matches:", err)
-              }
-            } else {
-              console.log("Unhandled update type:", update.type)
-              // For any other update type, refetch to be safe
-              try {
-                const draftMatches = await fetchAndSendDraftMatches()
-                safeEnqueue(
-                  `data: ${JSON.stringify({ type: "update", matches: draftMatches })}\n\n`,
-                )
-              } catch (err) {
-                console.error("Error refetching matches:", err)
-              }
-            }
-          } catch (error) {
-            console.error("Error in subscription handler:", error)
+            controller.close()
+          } catch {
+            // already closed
           }
-        })
+        }
+      }
+
+      request.signal.addEventListener("abort", () => cleanup())
     },
     cancel() {
-      // Cleanup on cancel
-      if (subscription) {
-        subscription.unsubscribe()
-      }
+      cleanup()
     },
   })
 
   return new Response(stream, {
     headers: {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache",
-      Connection: "keep-alive",
-      "X-Accel-Buffering": "no", // Disable buffering in nginx
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      "X-Accel-Buffering": "no",
     },
   })
 }
