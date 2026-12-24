@@ -192,8 +192,16 @@ function ScoreCell({ score, isBest }: { score: number; isBest: boolean }) {
         )}
       >
         {score}
-        {isDiamond && <span aria-label="null poeng">💎</span>}
-        {isHot && <span aria-label="mange poeng">🔥</span>}
+        {isDiamond && (
+          <span role="img" aria-label="null poeng">
+            💎
+          </span>
+        )}
+        {isHot && (
+          <span role="img" aria-label="mange poeng">
+            🔥
+          </span>
+        )}
       </span>
     </TableCell>
   )
@@ -277,11 +285,16 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
                       <span className="hidden sm:inline">{name}</span>
                       <span className="sm:hidden">{initials(name)}</span>
                     </Link>
-                    {result.isWinner && <span aria-label="vinner">⭐</span>}
+                    {result.isWinner && (
+                      <span role="img" aria-label="vinner">
+                        ⭐
+                      </span>
+                    )}
                   </div>
                 </TableCell>
                 {scores.map((score, index) => (
                   <ScoreCell
+                    // biome-ignore lint/suspicious/noArrayIndexKey: the round number is the identity
                     key={`${player?._id}-round-${index + 1}`}
                     score={score}
                     isBest={bestPerRound[index] === score}
