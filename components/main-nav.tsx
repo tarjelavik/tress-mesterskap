@@ -34,6 +34,12 @@ export function MainNav({
       >
         Turneringer
       </ActiveLink>
+      <ActiveLink
+        href="/regler"
+        className="text-sm font-medium transition-colors hover:text-primary"
+      >
+        Regler
+      </ActiveLink>
     </nav>
   )
 }
