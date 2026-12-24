@@ -1,4 +1,3 @@
-import { orderBy } from "lodash"
 import { TrophyIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -28,8 +27,7 @@ export default async function LeaderBoardByYearPage({
 }) {
   const { year } = await params
   const leaderboards = await getAllPlayersByYear(year)
-  let data = getLeaderboard(leaderboards)
-  data = orderBy(data, ["expectedWins"], ["desc"])
+  const data = getLeaderboard(leaderboards) ?? []
   const isSeasonOver = new Date().getFullYear() > Number.parseInt(year, 10)
 
   return (
@@ -88,13 +86,19 @@ export default async function LeaderBoardByYearPage({
             </div>
           ) : null}
           <Table>
-            <TableCaption>Resultatliste</TableCaption>
+            <TableCaption className="text-left">
+              <strong>Poeng</strong> er snittet av plasseringspoeng (seier =
+              100, sist = 0, justert for antall spillere i kampen), trukket mot
+              50 for spillere med få kamper. <strong>Seire</strong> viser seire
+              / kamper, og hvor mange seire man kunne ventet på ren flaks.
+              Gjennomsnitt er snittsum per kamp (lavest er best).
+            </TableCaption>
             <TableHeader>
               <TableRow>
                 <TableHead>#</TableHead>
                 <TableHead>Spiller</TableHead>
+                <TableHead>Poeng</TableHead>
                 <TableHead>Seire</TableHead>
-                <TableHead>Forventet</TableHead>
                 <TableHead>Gjennomsnitt</TableHead>
               </TableRow>
             </TableHeader>
@@ -110,11 +114,19 @@ export default async function LeaderBoardByYearPage({
                     </Link>
                     {index === 0 && " ⭐"}
                   </TableCell>
-                  <TableCell className="col-span-2 self-center">
-                    {player.wins} / {player.played}
+                  <TableCell className="col-span-2 self-center font-semibold">
+                    {Math.round(player.rating)}
+                    {player.provisional && (
+                      <span className="ml-1 text-xs font-normal text-muted-foreground">
+                        få kamper
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell className="col-span-2 self-center">
-                    {player.expectedWins}
+                    {player.wins} / {player.played}
+                    <span className="ml-1 text-xs text-muted-foreground">
+                      (forventet {player.expectedWins.toFixed(1)})
+                    </span>
                   </TableCell>
                   <TableCell className="col-span-2 self-center">
                     {player.average}

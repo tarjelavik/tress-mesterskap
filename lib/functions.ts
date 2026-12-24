@@ -1,6 +1,7 @@
 import type { ChartData } from "chart.js"
 import { format, parseISO } from "date-fns"
 import _ from "lodash"
+import { getPlayerRating } from "./rating"
 import type { Game, PlayerWithGames } from "./types"
 
 type LineData = ChartData<"line", number[], string>
@@ -10,6 +11,10 @@ export function getLeaderboard(data: PlayerWithGames[] | null | undefined) {
   const leaderboard = data
     .filter((p) => p.games.length > 0)
     .map((player) => {
+      const { games: _games, ...rating } = getPlayerRating(
+        player._id,
+        player.games,
+      )
       return {
         _id: player._id,
         name: player.name,
@@ -19,24 +24,18 @@ export function getLeaderboard(data: PlayerWithGames[] | null | undefined) {
           player.games,
         ),
         average: getPlayerAverageScore(player._id, player.games),
-        ...getWinsAndExpected(player._id, player.games),
+        ...rating,
         played: player.games.length,
       }
     })
 
-  return _.sortBy(leaderboard, ["average", "name"])
-}
-
-export function getWinsAndExpected(player: string, games: Game[]) {
-  const played = getPlayerEntries(player, games)
-  const won = played.filter((score) => score.isWinner)
-
-  const expectedWins = won.length ** 1 / (won.length ** 1 + played.length ** 1)
-
-  return {
-    wins: won.length,
-    expectedWins: Math.round(expectedWins * 100) / 100,
-  }
+  // Best rating first, with players who have only played a few games listed below
+  // everyone else. Players tied on rating are listed alphabetically.
+  return _.orderBy(
+    leaderboard,
+    ["provisional", "rating", "name"],
+    ["asc", "desc", "asc"],
+  )
 }
 
 export function getPlayerAverageScore(player: string, games: Game[]) {

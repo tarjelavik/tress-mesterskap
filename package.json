@@ -9,6 +9,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "biome check .",
+    "test": "node --test lib/",
     "format": "biome format --write .",
     "typegen": "dotenvx run -- sh -c \"sanity schema extract --force && sanity typegen generate\""
   },
