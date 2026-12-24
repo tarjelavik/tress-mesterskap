@@ -1,11 +1,11 @@
 import { liveHub } from "@/lib/liveServer"
 
 export const dynamic = "force-dynamic"
-// The longest a stream may stay open on Vercel. We close a little before that and
+// The longest a stream may stay open on Vercel (60 s on the Hobby plan). We close a little before that and
 // let the browser reconnect, so it never hits the platform's hard cut-off.
-export const maxDuration = 300
+export const maxDuration = 60
 
-const STREAM_LIFETIME_MS = 280_000
+const STREAM_LIFETIME_MS = 55_000
 const HEARTBEAT_MS = 20_000
 const RECONNECT_DELAY_MS = 2_000
 
