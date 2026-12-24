@@ -116,3 +116,58 @@ export function getRoundStrengths({ player, field }: RoundAverages) {
   const sorted = [...differences].sort((a, b) => a.difference - b.difference)
   return { strongest: sorted[0], weakest: sorted[sorted.length - 1] }
 }
+
+export type GamePoint = {
+  id: string
+  name: string | null
+  gameStart: string | null
+  total: number
+  /** 1 = best. Players on the same total share a placement. */
+  placement: number
+  players: number
+  isWinner: boolean
+  /** Average total over the player's last `window` games, this one included. */
+  recentAverage: number
+  /** Average total over all the player's games up to and including this one. */
+  careerAverage: number
+}
+
+export const RECENT_WINDOW = 10
+
+/**
+ * One point per game the player took part in, oldest first, with the running
+ * averages the player page plots. Games are expected in date order.
+ */
+export function getGameSeries(
+  playerId: string,
+  games: readonly StatsGame[],
+  window = RECENT_WINDOW,
+): GamePoint[] {
+  const points: GamePoint[] = []
+  const totals: number[] = []
+
+  for (const game of games) {
+    const results = (game.results ?? []).filter((r) => r.player?._ref)
+    const own = results.find((r) => r.player?._ref === playerId)
+    if (!own?.score?.length) continue
+
+    const total = sumOf(own.score)
+    const scored = results.filter((r) => r.score?.length)
+    const placement =
+      1 + scored.filter((r) => sumOf(r.score ?? []) < total).length
+    totals.push(total)
+
+    points.push({
+      id: game._id ?? `${points.length}`,
+      name: game.name ?? null,
+      gameStart: game.gameStart ?? null,
+      total,
+      placement,
+      players: scored.length,
+      isWinner: placement === 1 && scored.length > 1,
+      recentAverage: mean(totals.slice(-window)),
+      careerAverage: mean(totals),
+    })
+  }
+  return points
+}

@@ -131,12 +131,6 @@ export default async function LeaderBoardByYearPage({
                   <TableCell className="col-span-2 self-center">
                     {player.average}
                   </TableCell>
-
-                  {/* <TableCell className="col-span-2 self-center">
-                    <DynamicScoreAccumulatedAverageGraphplayerView
-                  data={player.accumulatedAverages}
-                />
-                    </TableCell> */}
                 </TableRow>
               ))}
             </TableBody>
