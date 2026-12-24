@@ -14,8 +14,24 @@ import {
 import { format, parseISO } from "date-fns"
 import { nb } from "date-fns/locale"
 import { useTheme } from "next-themes"
+import { useMemo, useState } from "react"
 import { Chart } from "react-chartjs-2"
-import { type GamePoint, RECENT_WINDOW } from "@/lib/playerStats"
+import { Button } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
+  addRunningAverages,
+  DEFAULT_RECENT_WINDOW,
+  filterSeriesByYear,
+  type GamePoint,
+  getSeriesYears,
+  RECENT_WINDOWS,
+} from "@/lib/playerStats"
 
 ChartJS.register(
   CategoryScale,
@@ -36,11 +52,15 @@ const round1 = (value: number) => Math.round(value * 10) / 10
  * and the all-time average as a dashed line. Lower is better, so a falling line
  * means the player is improving.
  */
-export default function PlayerProgressGraph({
-  series,
-}: {
-  series: GamePoint[]
-}) {
+export default function PlayerProgressGraph({ games }: { games: GamePoint[] }) {
+  const [recent, setRecent] = useState<number>(DEFAULT_RECENT_WINDOW)
+  const [year, setYear] = useState<string | null>(null)
+  const years = useMemo(() => getSeriesYears(games), [games])
+  // The averages restart inside a chosen year, so they describe that year only.
+  const series = useMemo(
+    () => addRunningAverages(filterSeriesByYear(games, year), recent),
+    [games, year, recent],
+  )
   const { resolvedTheme } = useTheme()
   const dark = resolvedTheme === "dark"
   const text = dark ? "#a1a1aa" : "#52525b"
@@ -66,7 +86,7 @@ export default function PlayerProgressGraph({
       },
       {
         type: "line",
-        label: `Snitt siste ${RECENT_WINDOW}`,
+        label: `Snitt siste ${recent}`,
         data: series.map((point) => round1(point.recentAverage)),
         borderColor: accent,
         backgroundColor: accent,
@@ -78,7 +98,7 @@ export default function PlayerProgressGraph({
       },
       {
         type: "line",
-        label: "Snitt totalt",
+        label: year ? `Snitt ${year}` : "Snitt totalt",
         data: series.map((point) => round1(point.careerAverage)),
         borderColor: text,
         backgroundColor: text,
@@ -153,8 +173,53 @@ export default function PlayerProgressGraph({
   }
 
   return (
-    <div className="h-[320px] w-full sm:h-[420px]">
-      <Chart type="line" data={data} options={options} />
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        {years.length > 1 && (
+          <Select
+            value={year ?? "all"}
+            onValueChange={(value) => setYear(value === "all" ? null : value)}
+          >
+            <SelectTrigger className="w-[130px]" aria-label="År">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Alle år</SelectItem>
+              {[...years].reverse().map((item) => (
+                <SelectItem key={item} value={item}>
+                  {item}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+        <fieldset className="m-0 flex items-center gap-1 border-0 p-0">
+          <legend className="sr-only">Antall kamper i glidende snitt</legend>
+          <span className="mr-1 text-sm text-muted-foreground">Snitt over</span>
+          {RECENT_WINDOWS.map((size) => (
+            <Button
+              key={size}
+              type="button"
+              size="sm"
+              variant={recent === size ? "default" : "outline"}
+              aria-pressed={recent === size}
+              onClick={() => setRecent(size)}
+            >
+              {size}
+            </Button>
+          ))}
+          <span className="ml-1 text-sm text-muted-foreground">kamper</span>
+        </fieldset>
+      </div>
+      {series.length === 0 ? (
+        <p className="py-16 text-center text-muted-foreground">
+          Ingen kamper å vise.
+        </p>
+      ) : (
+        <div className="h-[320px] w-full sm:h-[420px]">
+          <Chart type="line" data={data} options={options} />
+        </div>
+      )}
     </div>
   )
 }

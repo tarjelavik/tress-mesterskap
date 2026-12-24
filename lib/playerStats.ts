@@ -126,25 +126,27 @@ export type GamePoint = {
   placement: number
   players: number
   isWinner: boolean
-  /** Average total over the player's last `window` games, this one included. */
+}
+
+export type GamePointWithAverages = GamePoint & {
+  /** Average total over the last `window` games, this one included. */
   recentAverage: number
-  /** Average total over all the player's games up to and including this one. */
+  /** Average total over all games shown up to and including this one. */
   careerAverage: number
 }
 
-export const RECENT_WINDOW = 10
+export const RECENT_WINDOWS = [5, 10, 20] as const
+export const DEFAULT_RECENT_WINDOW = 10
 
 /**
- * One point per game the player took part in, oldest first, with the running
- * averages the player page plots. Games are expected in date order.
+ * One point per game the player took part in, in the order of `games` (oldest
+ * first). Games where the player has no score are skipped.
  */
 export function getGameSeries(
   playerId: string,
   games: readonly StatsGame[],
-  window = RECENT_WINDOW,
 ): GamePoint[] {
   const points: GamePoint[] = []
-  const totals: number[] = []
 
   for (const game of games) {
     const results = (game.results ?? []).filter((r) => r.player?._ref)
@@ -155,7 +157,6 @@ export function getGameSeries(
     const scored = results.filter((r) => r.score?.length)
     const placement =
       1 + scored.filter((r) => sumOf(r.score ?? []) < total).length
-    totals.push(total)
 
     points.push({
       id: game._id ?? `${points.length}`,
@@ -165,9 +166,40 @@ export function getGameSeries(
       placement,
       players: scored.length,
       isWinner: placement === 1 && scored.length > 1,
-      recentAverage: mean(totals.slice(-window)),
-      careerAverage: mean(totals),
     })
   }
   return points
+}
+
+/** The years the points span, oldest first. */
+export const getSeriesYears = (points: readonly GamePoint[]): string[] => [
+  ...new Set(
+    points.flatMap((point) =>
+      point.gameStart ? [point.gameStart.slice(0, 4)] : [],
+    ),
+  ),
+]
+
+export const filterSeriesByYear = (
+  points: readonly GamePoint[],
+  year: string | null,
+) =>
+  year
+    ? points.filter((point) => point.gameStart?.startsWith(year))
+    : [...points]
+
+/** Adds the running averages. Call it on the points that are actually shown. */
+export function addRunningAverages(
+  points: readonly GamePoint[],
+  window = DEFAULT_RECENT_WINDOW,
+): GamePointWithAverages[] {
+  const totals: number[] = []
+  return points.map((point) => {
+    totals.push(point.total)
+    return {
+      ...point,
+      recentAverage: mean(totals.slice(-window)),
+      careerAverage: mean(totals),
+    }
+  })
 }

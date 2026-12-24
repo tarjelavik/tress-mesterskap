@@ -157,7 +157,7 @@ export default async function PlayerPage({
           </CardHeader>
           <CardContent>
             <Suspense>
-              <DynamicProgressGraph series={series} />
+              <DynamicProgressGraph games={series} />
             </Suspense>
           </CardContent>
         </Card>
