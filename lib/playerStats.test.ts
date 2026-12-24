@@ -1,9 +1,13 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import {
+  addRunningAverages,
+  filterSeriesByYear,
   getBestAndWorstGame,
+  getGameSeries,
   getRoundAverages,
   getRoundStrengths,
+  getSeriesYears,
   type StatsGame,
 } from "./playerStats.ts"
 
@@ -83,5 +87,72 @@ describe("getRoundStrengths", () => {
     assert.equal(result?.strongest.difference, -10)
     assert.equal(result?.weakest.round, 1)
     assert.equal(result?.weakest.name, "En av hver")
+  })
+})
+
+describe("game series", () => {
+  const game = (
+    id: string,
+    scores: Record<string, number[]>,
+    date = "2025-01-01",
+  ) => ({
+    _id: id,
+    name: id,
+    gameStart: `${date}T12:00:00Z`,
+    results: Object.entries(scores).map(([player, score]) => ({
+      player: { _ref: player },
+      score,
+    })),
+  })
+
+  it("returns one point per game with placement and winner flag", () => {
+    const series = getGameSeries("me", [
+      game("1", { me: [10, 10], you: [20, 20] }),
+      game("2", { me: [30, 30], you: [5, 5] }),
+      game("3", { you: [1, 1] }),
+    ])
+    assert.deepEqual(
+      series.map((p) => [p.total, p.placement, p.isWinner]),
+      [
+        [20, 1, true],
+        [60, 2, false],
+      ],
+    )
+  })
+
+  it("does not count a solo game as a win", () => {
+    const [point] = getGameSeries("me", [game("1", { me: [5] })])
+    assert.equal(point.isWinner, false)
+  })
+
+  it("adds career and windowed averages", () => {
+    const series = getGameSeries(
+      "me",
+      [1, 2, 3].map((n) => game(String(n), { me: [n * 10], you: [0] })),
+    )
+    const withAverages = addRunningAverages(series, 2)
+    assert.deepEqual(
+      withAverages.map((p) => p.recentAverage),
+      [10, 15, 25],
+    )
+    assert.deepEqual(
+      withAverages.map((p) => p.careerAverage),
+      [10, 15, 20],
+    )
+  })
+
+  it("lists years and filters by year, averaging only within the year", () => {
+    const series = getGameSeries("me", [
+      game("1", { me: [100], you: [0] }, "2024-05-01"),
+      game("2", { me: [10], you: [0] }, "2025-05-01"),
+      game("3", { me: [20], you: [0] }, "2025-06-01"),
+    ])
+    assert.deepEqual(getSeriesYears(series), ["2024", "2025"])
+    const shown = addRunningAverages(filterSeriesByYear(series, "2025"))
+    assert.deepEqual(
+      shown.map((p) => p.careerAverage),
+      [10, 15],
+    )
+    assert.equal(filterSeriesByYear(series, null).length, 3)
   })
 })

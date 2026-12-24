@@ -1,10 +1,6 @@
-import type { ChartData } from "chart.js"
-import { format, parseISO } from "date-fns"
 import _ from "lodash"
 import { getPlayerRating } from "./rating"
 import type { Game, PlayerWithGames } from "./types"
-
-type LineData = ChartData<"line", number[], string>
 
 export function getLeaderboard(data: PlayerWithGames[] | null | undefined) {
   if (!data) return null
@@ -19,10 +15,6 @@ export function getLeaderboard(data: PlayerWithGames[] | null | undefined) {
         _id: player._id,
         name: player.name,
         image: player.mainRepresentation,
-        accumulatedAverages: getResultScoreAccumulatedAverageSeries(
-          player._id,
-          player.games,
-        ),
         average: getPlayerAverageScore(player._id, player.games),
         ...rating,
         played: player.games.length,
@@ -45,56 +37,6 @@ export function getPlayerAverageScore(player: string, games: Game[]) {
   return Math.round(totaltSum / gamesPlayed)
 }
 
-export function getResultScoreAccumulatedAverageSeries(
-  player: string,
-  games: Game[],
-): LineData {
-  const playerResults = getPlayerResults(player, games)
-  const labels = games.map((game) => toDate(game.gameStart))
-  const gamesPlayed = playerResults.length
-  const averagePerRound = playerResults.map((r) => _.sum(_.flattenDeep(r)))
-  const accumulatedAverage: number[] = []
-  let acc = 0
-  for (let i = 0; i < gamesPlayed; i++) {
-    acc = acc + averagePerRound[i]
-    accumulatedAverage.push(Math.round(acc / (i + 1)))
-  }
-  const data = {
-    labels: labels,
-    datasets: [
-      {
-        label: player,
-        ...graphDefault,
-        data: accumulatedAverage,
-      },
-    ],
-  }
-  return data
-}
-
-export function getResultScoreSeries(player: string, games: Game[]): LineData {
-  const playerResults = getPlayerResults(player, games)
-  const labels = games.map((game) => toDate(game.gameStart))
-  const resultSerie = playerResults.map((round) => _.sum(_.flattenDeep(round)))
-  const data = {
-    labels: labels,
-    datasets: [
-      {
-        label: player,
-        ...graphDefault,
-        data: resultSerie,
-      },
-    ],
-  }
-  return data
-}
-
-function toDate(date: string | null) {
-  if (!date) return ""
-  const parsedDate = parseISO(date)
-  return format(parsedDate, "dd.L.yyyy")
-}
-
 function getPlayerEntries(player: string, games: Game[]) {
   return games
     .flatMap((game) => game.results ?? [])
@@ -103,24 +45,4 @@ function getPlayerEntries(player: string, games: Game[]) {
 
 function getPlayerResults(player: string, games: Game[]) {
   return getPlayerEntries(player, games).map((entry) => entry.score ?? [])
-}
-
-const graphDefault = {
-  fill: false,
-  lineTension: 0.1,
-  backgroundColor: "rgba(75,192,192,0.4)",
-  borderColor: "rgba(75,192,192,1)",
-  borderCapStyle: "round" as const,
-  borderDash: [],
-  borderDashOffset: 0.0,
-  borderJoinStyle: "miter" as const,
-  pointBorderColor: "rgba(75,192,192,1)",
-  pointBackgroundColor: "#fff",
-  pointBorderWidth: 1,
-  pointHoverRadius: 5,
-  pointHoverBackgroundColor: "rgba(75,192,192,1)",
-  pointHoverBorderColor: "rgba(220,220,220,1)",
-  pointHoverBorderWidth: 2,
-  pointRadius: 4,
-  pointHitRadius: 10,
 }

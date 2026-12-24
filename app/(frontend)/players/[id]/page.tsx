@@ -11,18 +11,18 @@ import { getPlayer } from "@/lib/api"
 import { getPlayerAverageScore } from "@/lib/functions"
 import {
   getBestAndWorstGame,
+  getGameSeries,
   getRoundAverages,
   getRoundStrengths,
 } from "@/lib/playerStats"
 import { getPlayerRating } from "@/lib/rating"
 import { urlForImage } from "@/lib/sanity.image"
 
-const DynamicScoreGraph = dynamic(() => import("@/components/score-graph"))
+const DynamicProgressGraph = dynamic(
+  () => import("@/components/player-progress-graph"),
+)
 const DynamicRoundComparisonGraph = dynamic(
   () => import("@/components/round-comparison-graph"),
-)
-const DynamicAccumulatedAverageGraph = dynamic(
-  () => import("@/components/score-accumulated-average-graph"),
 )
 
 export const metadata: Metadata = {
@@ -53,6 +53,7 @@ export default async function PlayerPage({
   const extremes = getBestAndWorstGame(player._id, player.games)
   const rounds = getRoundAverages(player._id, player.games)
   const strengths = getRoundStrengths(rounds)
+  const series = getGameSeries(player._id, player.games)
 
   return (
     <div className="flex-col flex">
@@ -144,36 +145,22 @@ export default async function PlayerPage({
           </CardContent>
         </Card>
 
-        <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Resultat per spill
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Suspense>
-                <DynamicScoreGraph player={player._id} games={player.games} />
-              </Suspense>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Utvikling av gjennomsnittet
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Suspense>
-                <DynamicAccumulatedAverageGraph
-                  player={player._id}
-                  games={player.games}
-                />
-              </Suspense>
-            </CardContent>
-          </Card>
-        </div>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">
+              Utvikling over tid
+            </CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Hver prikk er en kamp (grønn når den ble vunnet). Faller linjen
+              går det bedre.
+            </p>
+          </CardHeader>
+          <CardContent>
+            <Suspense>
+              <DynamicProgressGraph games={series} />
+            </Suspense>
+          </CardContent>
+        </Card>
       </div>
     </div>
   )
