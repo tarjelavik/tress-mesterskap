@@ -1,5 +1,6 @@
 import { ChevronRight, SpadeIcon, UsersIcon } from "lucide-react"
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import PlayerSwitcher from "@/components/player-switcher"
 import {
   Breadcrumb,
@@ -10,11 +11,22 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
+import { Skeleton } from "@/components/ui/skeleton"
 import { getAllPlayers } from "@/lib/api"
 
 export const metadata: Metadata = {
   title: "VM i tress",
   description: "VM i tress (på Vaksdal)",
+}
+
+/**
+ * Loads the player list on its own, so the rest of the layout can render at once.
+ * If the layout itself waited for the list, the closest loading state would be the
+ * card grid of the players page, which flashes before the player page.
+ */
+async function Switcher({ id }: { id: string }) {
+  const players = await getAllPlayers()
+  return <PlayerSwitcher players={players} currentPlayer={id} />
 }
 
 export default async function PlayerLayout({
@@ -25,7 +37,6 @@ export default async function PlayerLayout({
   children: React.ReactNode
 }) {
   const { id } = await params
-  const players = await getAllPlayers()
   return (
     <>
       <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
@@ -59,7 +70,9 @@ export default async function PlayerLayout({
                 <ChevronRight />
               </BreadcrumbSeparator>
               <BreadcrumbItem>
-                <PlayerSwitcher players={players} currentPlayer={id} />
+                <Suspense fallback={<Skeleton className="h-8 w-40" />}>
+                  <Switcher id={id} />
+                </Suspense>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
