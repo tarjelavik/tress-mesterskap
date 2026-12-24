@@ -1,4 +1,4 @@
-import { Club, ListOrdered, TrophyIcon, Users } from "lucide-react"
+import { BookOpen, Club, ListOrdered, TrophyIcon, Users } from "lucide-react"
 import Link from "next/link"
 
 const TILES = [
@@ -26,11 +26,17 @@ const TILES = [
     title: "Turneringer",
     text: "Cuper og mesterskap",
   },
+  {
+    href: "/regler",
+    icon: BookOpen,
+    title: "Regler",
+    text: "Spillet og poengene",
+  },
 ]
 
 export default function ExploreTiles() {
   return (
-    <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <section className="grid grid-cols-2 gap-3 lg:grid-cols-5">
       {TILES.map(({ href, icon: Icon, title, text }) => (
         <Link
           key={href}

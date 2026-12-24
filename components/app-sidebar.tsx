@@ -1,6 +1,13 @@
 "use client"
 
-import { Club, ListOrdered, SpadeIcon, TrophyIcon, Users } from "lucide-react"
+import {
+  BookOpen,
+  Club,
+  ListOrdered,
+  SpadeIcon,
+  TrophyIcon,
+  Users,
+} from "lucide-react"
 import type * as React from "react"
 import { ModeToggle } from "@/components/mode-toggle"
 import { NavMain } from "@/components/nav-main"
@@ -37,6 +44,11 @@ const data = {
       title: "Turneringer",
       url: "/tournaments",
       icon: TrophyIcon,
+    },
+    {
+      title: "Regler",
+      url: "/regler",
+      icon: BookOpen,
     },
   ],
 }
