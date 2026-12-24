@@ -15,7 +15,7 @@ import {
   getRoundAverages,
   getRoundStrengths,
 } from "@/lib/playerStats"
-import { formatExpectedWins, getPlayerRating } from "@/lib/rating"
+import { formatExpectedWins, formatRating, getPlayerRating } from "@/lib/rating"
 import { urlForImage } from "@/lib/sanity.image"
 
 const DynamicProgressGraph = dynamic(
@@ -89,7 +89,7 @@ export default async function PlayerPage({
         <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
           <StatCard
             title="Poeng"
-            value={Math.round(rating.rating)}
+            value={formatRating(rating.rating)}
             hint="0–100, snitt av plasseringspoeng"
           />
           <StatCard

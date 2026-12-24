@@ -1,5 +1,5 @@
 import _ from "lodash"
-import { getPlayerRating } from "./rating"
+import { compareLeaderboard, getPlayerRating } from "./rating"
 import type { Game, PlayerWithGames } from "./types"
 
 export function getLeaderboard(data: PlayerWithGames[] | null | undefined) {
@@ -22,12 +22,8 @@ export function getLeaderboard(data: PlayerWithGames[] | null | undefined) {
     })
 
   // Best rating first, with players who have only played a few games listed below
-  // everyone else. Players tied on rating are listed alphabetically.
-  return _.orderBy(
-    leaderboard,
-    ["provisional", "rating", "name"],
-    ["asc", "desc", "asc"],
-  )
+  // everyone else. Ratings that look equal are separated by wins, average and games.
+  return leaderboard.sort(compareLeaderboard)
 }
 
 export function getPlayerAverageScore(player: string, games: Game[]) {
