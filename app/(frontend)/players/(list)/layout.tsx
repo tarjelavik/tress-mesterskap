@@ -1,6 +1,4 @@
 import { ChevronRight, SpadeIcon, UsersIcon } from "lucide-react"
-import type { Metadata } from "next"
-import { PageHeader, PageShell } from "@/components/page"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -10,17 +8,12 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import { getAllPlayers } from "@/lib/api"
-import Players from "./_components/players"
 
-export const metadata: Metadata = {
-  title: "Spillere",
-  description:
-    "Liste over alle tress-spillerne som har deltatt i VM i tress (på Vaksdal).",
-}
-
-export default async function PlayersPage() {
-  const players = await getAllPlayers()
+export default function PlayersListLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
   return (
     <>
       <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
@@ -54,13 +47,7 @@ export default async function PlayersPage() {
           </Breadcrumb>
         </div>
       </header>
-      <PageShell>
-        <PageHeader
-          title="Spillere"
-          description={`${players.length} spillere har deltatt i VM i tress.`}
-        />
-        <Players players={players} />
-      </PageShell>
+      {children}
     </>
   )
 }
