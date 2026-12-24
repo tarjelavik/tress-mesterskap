@@ -15,7 +15,7 @@ import {
   getRoundAverages,
   getRoundStrengths,
 } from "@/lib/playerStats"
-import { getPlayerRating } from "@/lib/rating"
+import { formatExpectedWins, getPlayerRating } from "@/lib/rating"
 import { urlForImage } from "@/lib/sanity.image"
 
 const DynamicProgressGraph = dynamic(
@@ -103,7 +103,7 @@ export default async function PlayerPage({
                 </span>
               </>
             }
-            hint={`Forventet ${rating.expectedWins.toFixed(1)} på ren flaks`}
+            hint={`Ren flaks ville gitt ${formatExpectedWins(rating.expectedWins)} seire`}
           />
           <StatCard
             title="Gjennomsnitt"

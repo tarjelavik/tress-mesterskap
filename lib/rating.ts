@@ -123,3 +123,7 @@ export function getPlayerRating(
     provisional: played < PROVISIONAL_GAMES,
   }
 }
+
+/** Expected wins with a Norwegian decimal comma, e.g. "30,6". */
+export const formatExpectedWins = (value: number) =>
+  value.toFixed(1).replace(".", ",")
