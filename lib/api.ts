@@ -65,11 +65,13 @@ const matchesPageQuery = (direction: "asc" | "desc") => `{
   "total": count(*[_type == "match" && gameStart < $now
     && ($yearStart == null || (gameStart >= $yearStart && gameStart < $yearEnd))
     && count(results[player._ref in $players]) >= count($players)
-    && ($winner == null || count(results[isWinner == true && player._ref == $winner]) > 0)]),
+    && ($winner == null || count(results[isWinner == true && player._ref == $winner]) > 0)
+    && ($tournament == null || $tournament in partOf[]._ref)]),
   "items": *[_type == "match" && gameStart < $now
     && ($yearStart == null || (gameStart >= $yearStart && gameStart < $yearEnd))
     && count(results[player._ref in $players]) >= count($players)
-    && ($winner == null || count(results[isWinner == true && player._ref == $winner]) > 0)]
+    && ($winner == null || count(results[isWinner == true && player._ref == $winner]) > 0)
+    && ($tournament == null || $tournament in partOf[]._ref)]
     | order(gameStart ${direction}) [$from...$to] {
     ${matchFields}
   }
@@ -156,6 +158,9 @@ export const PLAYERS_BY_TOURNAMENT_QUERY = defineQuery(`
   }
 }`)
 
+export const TOURNAMENT_OPTIONS_QUERY = defineQuery(`
+*[_type == "tournament"] | order(gameStart desc){ _id, name }`)
+
 export const MATCH_YEARS_QUERY = defineQuery(`
 *[_type == "match"]{
   gameStart
@@ -186,6 +191,7 @@ export function getMatchesPage(filters: MatchFilters, preview?: Preview) {
         : null,
       players: filters.players,
       winner: filters.winner,
+      tournament: filters.tournament,
       from,
       to: from + PAGE_SIZE,
     },
@@ -268,6 +274,14 @@ export function getAllPlayersByTournament(id: string, preview?: Preview) {
     query: PLAYERS_BY_TOURNAMENT_QUERY,
     params: { id },
     tags: ["player", "match", "tournament"],
+    preview,
+  })
+}
+
+export function getTournamentOptions(preview?: Preview) {
+  return sanityFetch({
+    query: TOURNAMENT_OPTIONS_QUERY,
+    tags: ["tournament"],
     preview,
   })
 }

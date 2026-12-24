@@ -41,11 +41,13 @@ export function MatchFilterBar({
   filters,
   years,
   players,
+  tournaments,
   total,
 }: {
   filters: MatchFilters
   years: string[]
   players: PlayerOption[]
+  tournaments: { _id: string; name: string | null }[]
   total: number
 }) {
   const router = useRouter()
@@ -160,6 +162,28 @@ export function MatchFilterBar({
         </Select>
 
         <Select
+          value={filters.tournament ?? ALL}
+          onValueChange={(value) =>
+            update({ tournament: value === ALL ? null : value })
+          }
+        >
+          <SelectTrigger
+            className="col-span-2 lg:w-[210px]"
+            aria-label="Turnering"
+          >
+            <SelectValue placeholder="Turnering" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>Alle turneringer</SelectItem>
+            {tournaments.map((tournament) => (
+              <SelectItem key={tournament._id} value={tournament._id}>
+                {tournament.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select
           value={filters.sort}
           onValueChange={(value) => update({ sort: value as MatchSort })}
         >
@@ -200,6 +224,7 @@ export function MatchFilterBar({
                 year: null,
                 players: [],
                 winner: null,
+                tournament: null,
                 sort: "newest",
               })
             }

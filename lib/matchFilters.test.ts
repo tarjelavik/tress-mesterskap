@@ -14,6 +14,7 @@ describe("parseMatchFilters", () => {
       year: null,
       players: [],
       winner: null,
+      tournament: null,
       sort: "newest",
       page: 1,
     })
@@ -46,6 +47,7 @@ describe("matchFiltersToSearch", () => {
       year: "2025",
       player: ["a", "b"],
       winner: "a",
+      tournament: "t1",
       sort: "oldest",
       page: "3",
     })

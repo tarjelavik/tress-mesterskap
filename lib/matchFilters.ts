@@ -6,6 +6,7 @@ export type MatchFilters = {
   year: string | null
   players: string[]
   winner: string | null
+  tournament: string | null
   sort: MatchSort
   page: number
 }
@@ -22,11 +23,13 @@ const many = (value: string | string[] | undefined) =>
 export function parseMatchFilters(params: RawParams): MatchFilters {
   const year = first(params.year)
   const winner = first(params.winner)
+  const tournament = first(params.tournament)
   const page = Number.parseInt(first(params.page) ?? "1", 10)
   return {
     year: year && /^\d{4}$/.test(year) ? year : null,
     players: [...new Set(many(params.player).filter(Boolean))],
     winner: winner || null,
+    tournament: tournament || null,
     sort: first(params.sort) === "oldest" ? "oldest" : "newest",
     page: Number.isFinite(page) && page > 0 ? page : 1,
   }
@@ -38,6 +41,7 @@ export function matchFiltersToSearch(filters: MatchFilters): string {
   if (filters.year) search.set("year", filters.year)
   for (const player of filters.players) search.append("player", player)
   if (filters.winner) search.set("winner", filters.winner)
+  if (filters.tournament) search.set("tournament", filters.tournament)
   if (filters.sort !== "newest") search.set("sort", filters.sort)
   if (filters.page > 1) search.set("page", String(filters.page))
   const text = search.toString()
@@ -48,6 +52,7 @@ export const hasActiveFilters = (filters: MatchFilters) =>
   filters.year !== null ||
   filters.players.length > 0 ||
   filters.winner !== null ||
+  filters.tournament !== null ||
   filters.sort !== "newest"
 
 export const totalPages = (total: number) =>

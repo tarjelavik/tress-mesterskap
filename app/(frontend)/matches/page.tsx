@@ -1,5 +1,10 @@
 import { draftMode } from "next/headers"
-import { getAllPlayers, getMatchesByYear, getMatchesPage } from "@/lib/api"
+import {
+  getAllPlayers,
+  getMatchesByYear,
+  getMatchesPage,
+  getTournamentOptions,
+} from "@/lib/api"
 import { parseMatchFilters, totalPages } from "@/lib/matchFilters"
 import { MatchFilterBar } from "./_components/match-filters"
 import { MatchPagination } from "./_components/match-pagination"
@@ -16,9 +21,10 @@ export default async function MatchesPage({
     : undefined
 
   let filters = parseMatchFilters(await searchParams)
-  const [years, players] = await Promise.all([
+  const [years, players, tournaments] = await Promise.all([
     getMatchesByYear(preview),
     getAllPlayers(preview),
+    getTournamentOptions(preview),
   ])
   let { items, total } = await getMatchesPage(filters, preview)
 
@@ -39,6 +45,7 @@ export default async function MatchesPage({
           filters={filters}
           years={[...years].reverse()}
           players={players}
+          tournaments={tournaments}
           total={total}
         />
         <Matches matches={items} />
