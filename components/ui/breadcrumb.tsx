@@ -1,5 +1,6 @@
 import { Slot } from "@radix-ui/react-slot"
 import { ChevronRight, MoreHorizontal } from "lucide-react"
+import Link from "next/link"
 import * as React from "react"
 
 import { cn } from "@/components/lib/utils"
@@ -44,12 +45,25 @@ const BreadcrumbLink = React.forwardRef<
   React.ComponentPropsWithoutRef<"a"> & {
     asChild?: boolean
   }
->(({ asChild, className, ...props }, ref) => {
+>(({ asChild, className, href, ...props }, ref) => {
+  // A real <Link>, so moving between pages does not reload the app (and with it
+  // reset the sidebar).
+  if (!asChild && href) {
+    return (
+      <Link
+        ref={ref}
+        href={href}
+        className={cn("transition-colors hover:text-foreground", className)}
+        {...props}
+      />
+    )
+  }
   const Comp = asChild ? Slot : "a"
 
   return (
     <Comp
       ref={ref}
+      href={href}
       className={cn("transition-colors hover:text-foreground", className)}
       {...props}
     />
