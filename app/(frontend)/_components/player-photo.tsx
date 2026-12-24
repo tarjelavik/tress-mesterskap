@@ -46,7 +46,7 @@ export default function PlayerPhoto({
         />
       ) : (
         <div
-          className="flex size-full items-center justify-center bg-gradient-to-br from-emerald-500 to-teal-600 font-semibold text-white"
+          className="flex size-full items-center justify-center bg-emerald-800 font-medium text-emerald-50 dark:bg-emerald-900"
           style={{ fontSize: size * 0.36 }}
         >
           {initials(name)}

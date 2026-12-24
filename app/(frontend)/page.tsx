@@ -23,8 +23,8 @@ import StatsStrip from "./_components/stats-strip"
 /** Staggers the sections in as the page loads. */
 const reveal = (step: number) => ({
   className:
-    "animate-in fade-in slide-in-from-bottom-3 duration-700 fill-mode-both",
-  style: { animationDelay: `${step * 90}ms` },
+    "animate-in fade-in slide-in-from-bottom-2 duration-500 fill-mode-both",
+  style: { animationDelay: `${step * 70}ms` },
 })
 
 export default async function Home() {
@@ -59,7 +59,7 @@ export default async function Home() {
           </Breadcrumb>
         </div>
       </header>
-      <div className="flex flex-1 flex-col gap-8 p-4 pt-0 md:p-8 md:pt-0 min-w-0">
+      <div className="flex flex-1 flex-col gap-10 p-4 pt-0 md:p-8 md:pt-0 min-w-0">
         <div {...reveal(0)}>
           <Hero since={since} />
         </div>

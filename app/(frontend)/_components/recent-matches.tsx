@@ -1,4 +1,3 @@
-import { Star } from "lucide-react"
 import Link from "next/link"
 import FormattedDate from "@/components/date"
 import { rankRows } from "@/lib/matchTable"
@@ -10,14 +9,14 @@ export default function RecentMatches({ matches }: { matches: MatchData[] }) {
 
   return (
     <section className="space-y-4">
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex items-baseline justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Siste spill</h2>
+          <h2 className="text-xl font-semibold tracking-tight">Siste spill</h2>
           <p className="text-sm text-muted-foreground">Lavest sum vinner</p>
         </div>
         <Link
           href="/matches"
-          className="text-sm font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+          className="text-sm text-muted-foreground hover:text-foreground"
         >
           Alle spill →
         </Link>
@@ -30,17 +29,14 @@ export default function RecentMatches({ matches }: { matches: MatchData[] }) {
             <Link
               key={match._id}
               href="/matches"
-              className="group space-y-3 rounded-2xl border bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg"
+              className="space-y-4 rounded-xl border bg-card p-5 transition-colors hover:border-foreground/30"
             >
-              <div className="min-w-0">
-                <div className="truncate font-semibold">{match.name}</div>
-                {match.gameStart && (
-                  <div className="text-xs text-muted-foreground">
-                    <FormattedDate dateString={match.gameStart} />
-                  </div>
-                )}
-              </div>
-              <ol className="space-y-2">
+              {match.gameStart && (
+                <div className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                  <FormattedDate dateString={match.gameStart} />
+                </div>
+              )}
+              <ol className="space-y-2.5">
                 {rows.map((row, index) => (
                   <li
                     key={row.result.player?._id ?? index}
@@ -49,15 +45,16 @@ export default function RecentMatches({ matches }: { matches: MatchData[] }) {
                     <PlayerPhoto
                       name={row.result.player?.name ?? null}
                       image={row.result.player?.mainRepresentation}
-                      size={32}
+                      size={28}
                     />
-                    <span className="min-w-0 flex-1 truncate text-sm">
+                    <span
+                      className={`min-w-0 flex-1 truncate text-sm ${index === 0 ? "font-semibold" : "text-muted-foreground"}`}
+                    >
                       {row.result.player?.name}
                     </span>
-                    {index === 0 && (
-                      <Star className="size-4 fill-amber-400 text-amber-400" />
-                    )}
-                    <span className="font-mono text-sm tabular-nums">
+                    <span
+                      className={`font-mono text-sm tabular-nums ${index === 0 ? "font-semibold" : "text-muted-foreground"}`}
+                    >
                       {row.total}
                     </span>
                   </li>
