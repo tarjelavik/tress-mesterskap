@@ -59,7 +59,7 @@ function Index({
 
 export default function Players({ players }: { players: PlayerListItem[] }) {
   return (
-    <section className="grid grid-cols-1 gap-5 min-[380px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+    <section className="grid grid-cols-1 gap-5 min-[380px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
       {players.map((player) => {
         const hash = hashOf(player._id)
         const suit = SUITS[hash % SUITS.length]
