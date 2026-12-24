@@ -1,4 +1,5 @@
 import { defineQuery } from "next-sanity"
+import { type MatchFilters, PAGE_SIZE } from "./matchFilters"
 import { sanityFetch } from "./sanity.client"
 
 const matchFields = `
@@ -56,10 +57,26 @@ export const PLAYERS_QUERY = defineQuery(`
   "games": count(*[_type=='match' && references(^._id)])
 }`)
 
-export const MATCHES_QUERY = defineQuery(`
-  *[_type == "match" && (gameStart < $lastGameStart )] | order(gameStart desc) [0...25]{
+/**
+ * One page of matches plus the total, for the filterable matches list. Every
+ * filter is optional: `null` (or an empty array) means "don't filter on this".
+ */
+const matchesPageQuery = (direction: "asc" | "desc") => `{
+  "total": count(*[_type == "match" && gameStart < $now
+    && ($yearStart == null || (gameStart >= $yearStart && gameStart < $yearEnd))
+    && count(results[player._ref in $players]) >= count($players)
+    && ($winner == null || count(results[isWinner == true && player._ref == $winner]) > 0)]),
+  "items": *[_type == "match" && gameStart < $now
+    && ($yearStart == null || (gameStart >= $yearStart && gameStart < $yearEnd))
+    && count(results[player._ref in $players]) >= count($players)
+    && ($winner == null || count(results[isWinner == true && player._ref == $winner]) > 0)]
+    | order(gameStart ${direction}) [$from...$to] {
     ${matchFields}
-  }`)
+  }
+}`
+
+export const MATCHES_PAGE_QUERY = defineQuery(matchesPageQuery("desc"))
+export const MATCHES_PAGE_OLDEST_QUERY = defineQuery(matchesPageQuery("asc"))
 
 export const PLAYERS_BY_YEAR_QUERY =
   defineQuery(`*[_type == "player"] | order(name desc){
@@ -149,6 +166,30 @@ export function getPlayer(id: string, preview?: Preview) {
     query: PLAYER_QUERY,
     params: { id },
     tags: [`player:${id}`, "player", "match"],
+    preview,
+  })
+}
+
+export function getMatchesPage(filters: MatchFilters, preview?: Preview) {
+  const from = (filters.page - 1) * PAGE_SIZE
+  return sanityFetch({
+    query:
+      filters.sort === "oldest"
+        ? MATCHES_PAGE_OLDEST_QUERY
+        : MATCHES_PAGE_QUERY,
+    params: {
+      // Rounded to the hour so the fetch can be cached.
+      now: `${new Date().toISOString().slice(0, 13)}:00:00Z`,
+      yearStart: filters.year ? `${filters.year}-01-01T00:00:00Z` : null,
+      yearEnd: filters.year
+        ? `${Number(filters.year) + 1}-01-01T00:00:00Z`
+        : null,
+      players: filters.players,
+      winner: filters.winner,
+      from,
+      to: from + PAGE_SIZE,
+    },
+    tags: ["match", "player"],
     preview,
   })
 }
