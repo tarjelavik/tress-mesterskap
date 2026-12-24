@@ -7,9 +7,11 @@ import PlayerPhoto from "./player-photo"
 export default function Podium({
   standings,
   year,
+  showLink = true,
 }: {
   standings: Standing<HomePlayer>[]
   year: number
+  showLink?: boolean
 }) {
   if (standings.length === 0) return null
 
@@ -24,12 +26,14 @@ export default function Podium({
             Topp tre i {year}, rangert etter poeng
           </p>
         </div>
-        <Link
-          href={`/leaderboard/${year}`}
-          className="text-sm text-muted-foreground hover:text-foreground"
-        >
-          Hele listen →
-        </Link>
+        {showLink && (
+          <Link
+            href={`/leaderboard/${year}`}
+            className="text-sm text-muted-foreground hover:text-foreground"
+          >
+            Hele listen →
+          </Link>
+        )}
       </div>
 
       <ol className="grid gap-3 sm:grid-cols-3">

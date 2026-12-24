@@ -1,4 +1,5 @@
 import { draftMode } from "next/headers"
+import { PageHeader, PageShell } from "@/components/page"
 import {
   getAllPlayers,
   getMatchesByYear,
@@ -36,11 +37,12 @@ export default async function MatchesPage({
   }
 
   return (
-    <div className="flex-col flex">
-      <div className="flex-1 space-y-4 p-8 pt-0">
-        <div className="flex items-center justify-between space-y-2">
-          <h2 className="text-3xl font-bold tracking-tight">Spill</h2>
-        </div>
+    <PageShell>
+      <PageHeader
+        title="Spill"
+        description="Alle registrerte spill. Filtrer på år, turnering og spillere."
+      />
+      <div className="space-y-4">
         <MatchFilterBar
           filters={filters}
           years={[...years].reverse()}
@@ -51,6 +53,6 @@ export default async function MatchesPage({
         <Matches matches={items} />
         <MatchPagination filters={filters} pages={pages} />
       </div>
-    </div>
+    </PageShell>
   )
 }

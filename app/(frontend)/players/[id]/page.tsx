@@ -4,6 +4,7 @@ import type { Metadata } from "next"
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import { Suspense } from "react"
+import { PageShell } from "@/components/page"
 import StatCard from "@/components/stat-card"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -56,84 +57,86 @@ export default async function PlayerPage({
   const series = getGameSeries(player._id, player.games)
 
   return (
-    <div className="flex-col flex">
-      <div className="flex-1 space-y-6 p-8 pt-0">
-        <div className="flex items-center gap-5">
-          {player.mainRepresentation && (
-            <Image
-              src={urlForImage(player.mainRepresentation)
-                .width(192)
-                .height(192)
-                .fit("crop")
-                .url()}
-              alt={player.name ?? ""}
-              width={96}
-              height={96}
-              className="size-24 shrink-0 rounded-full object-cover shadow-md ring-2 ring-border"
-              priority
-            />
-          )}
-          <div className="space-y-1 min-w-0">
-            <h2 className="text-3xl font-bold tracking-tight">{player.name}</h2>
-            {player.description && (
-              <p className="text-sm text-muted-foreground">
-                {player.description}
-              </p>
-            )}
-            {rating.provisional && (
-              <Badge variant="secondary">Få kamper så langt</Badge>
-            )}
-          </div>
-        </div>
-
-        <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
-          <StatCard
-            title="Poeng"
-            value={formatRating(rating.rating)}
-            hint="0–100, snitt av plasseringspoeng"
+    <PageShell>
+      <div className="flex items-center gap-5">
+        {player.mainRepresentation && (
+          <Image
+            src={urlForImage(player.mainRepresentation)
+              .width(192)
+              .height(192)
+              .fit("crop")
+              .url()}
+            alt={player.name ?? ""}
+            width={96}
+            height={96}
+            className="size-24 shrink-0 rounded-full object-cover shadow-md ring-2 ring-border"
+            priority
           />
-          <StatCard
-            title="Seire"
-            value={
-              <>
-                {rating.wins}
-                <span className="text-lg font-normal text-muted-foreground">
-                  {" "}
-                  av {rating.games}
-                </span>
-              </>
-            }
-            hint={`Ren flaks ville gitt ${formatExpectedWins(rating.expectedWins)} seire`}
-          />
-          <StatCard
-            title="Gjennomsnitt"
-            value={average}
-            hint="Snittsum per kamp, lavest er best"
-          />
-          {extremes && (
-            <StatCard
-              title="Beste kamp"
-              value={extremes.best.total}
-              hint={
-                rating.games > 1
-                  ? `${formatDate(extremes.best.gameStart)} · dårligst ${extremes.worst.total}`
-                  : formatDate(extremes.best.gameStart)
-              }
-            />
-          )}
-        </div>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">
-              Resultat per runde
-            </CardTitle>
+        )}
+        <div className="space-y-1 min-w-0">
+          <h1 className="text-3xl font-semibold tracking-tight">
+            {player.name}
+          </h1>
+          {player.description && (
             <p className="text-sm text-muted-foreground">
-              {strengths && rounds.games >= MIN_GAMES_FOR_COMPARISON
-                ? `Best i «${strengths.strongest.name}» (${points(strengths.strongest.difference)} bedre enn motspillerne), svakest i «${strengths.weakest.name}» (${points(strengths.weakest.difference)} ${strengths.weakest.difference > 0 ? "dårligere" : "bedre"}). Basert på ${rounds.games} kamper.`
-                : `For få kamper til å si noe om styrker og svakheter ennå (${rounds.games} av ${MIN_GAMES_FOR_COMPARISON}).`}
+              {player.description}
             </p>
-          </CardHeader>
+          )}
+          {rating.provisional && (
+            <Badge variant="secondary">Få kamper så langt</Badge>
+          )}
+        </div>
+      </div>
+
+      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          title="Poeng"
+          value={formatRating(rating.rating)}
+          hint="0–100, snitt av plasseringspoeng"
+        />
+        <StatCard
+          title="Seire"
+          value={
+            <>
+              {rating.wins}
+              <span className="text-lg font-normal text-muted-foreground">
+                {" "}
+                av {rating.games}
+              </span>
+            </>
+          }
+          hint={`Ren flaks ville gitt ${formatExpectedWins(rating.expectedWins)} seire`}
+        />
+        <StatCard
+          title="Gjennomsnitt"
+          value={average}
+          hint="Snittsum per kamp, lavest er best"
+        />
+        {extremes && (
+          <StatCard
+            title="Beste kamp"
+            value={extremes.best.total}
+            hint={
+              rating.games > 1
+                ? `${formatDate(extremes.best.gameStart)} · dårligst ${extremes.worst.total}`
+                : formatDate(extremes.best.gameStart)
+            }
+          />
+        )}
+      </div>
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base font-semibold">
+            Resultat per runde
+          </CardTitle>
+          <p className="text-sm text-muted-foreground">
+            {strengths && rounds.games >= MIN_GAMES_FOR_COMPARISON
+              ? `Best i «${strengths.strongest.name}» (${points(strengths.strongest.difference)} bedre enn motspillerne), svakest i «${strengths.weakest.name}» (${points(strengths.weakest.difference)} ${strengths.weakest.difference > 0 ? "dårligere" : "bedre"}). Basert på ${rounds.games} kamper.`
+              : `For få kamper til å si noe om styrker og svakheter ennå (${rounds.games} av ${MIN_GAMES_FOR_COMPARISON}).`}
+          </p>
+        </CardHeader>
+        {rounds.games >= MIN_GAMES_FOR_COMPARISON && (
           <CardContent>
             <Suspense>
               <DynamicRoundComparisonGraph
@@ -143,11 +146,13 @@ export default async function PlayerPage({
               />
             </Suspense>
           </CardContent>
-        </Card>
+        )}
+      </Card>
 
+      {series.length >= 2 && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">
+            <CardTitle className="text-base font-semibold">
               Utvikling over tid
             </CardTitle>
             <p className="text-sm text-muted-foreground">
@@ -161,7 +166,7 @@ export default async function PlayerPage({
             </Suspense>
           </CardContent>
         </Card>
-      </div>
-    </div>
+      )}
+    </PageShell>
   )
 }
