@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import { urlForImage } from "@/lib/sanity.image"
 
 const HERO_IMAGE =
-  "image-669ec6af69d5b289c7812b8cb6b5b5690cf7b166-4032x3024-jpg"
+  "image-06b1853863162efbac6af984f344224b7902e4c9-4032x3024-jpg"
 
 export default function Hero({ since }: { since: number | null }) {
   return (
@@ -18,7 +18,8 @@ export default function Hero({ since }: { since: number | null }) {
         className="-z-20 object-cover"
       />
       {/* Let the photo show; only darken enough to read the text. */}
-      <div className="-z-10 absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/5" />
+      <div className="-z-10 absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/5" />
+      <div className="-z-10 absolute inset-0 bg-gradient-to-r from-black/50 via-black/10 to-transparent" />
 
       <div className="w-full max-w-2xl space-y-4 p-6 md:p-12">
         <p className="text-xs font-medium tracking-[0.2em] text-white/70 uppercase">
