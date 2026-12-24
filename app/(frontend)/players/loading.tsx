@@ -1,35 +1,27 @@
-import { Card } from "@/components/ui/card"
+import { PageShell } from "@/components/page"
 import { Skeleton } from "@/components/ui/skeleton"
 import { skeletonKeys } from "@/lib/skeleton"
 
 export default function loading() {
   return (
-    <div className="flex-col flex">
-      <div className="flex-1 space-y-4 p-8 pt-0">
-        <div className="flex items-center justify-between space-y-2">
-          <Skeleton className="h-9 w-32" />
-        </div>
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-          {skeletonKeys(12).map((key) => (
-            <Card
+    <PageShell>
+      <div className="space-y-2">
+        <Skeleton className="h-9 w-32" />
+        <Skeleton className="h-4 w-64" />
+      </div>
+      <div className="@container">
+        <div className="grid grid-cols-1 gap-5 @min-[340px]:grid-cols-2 @min-[520px]:grid-cols-3 @min-[700px]:grid-cols-4 @min-[900px]:grid-cols-5">
+          {skeletonKeys(10).map((key) => (
+            <div
               key={key}
-              className="flex flex-col h-full border rounded-xl shadow-xl aspect-[63/100] overflow-hidden"
+              className="relative mx-auto aspect-[5/7] w-full max-w-[17rem] rounded-2xl border border-neutral-300 bg-[#fbfaf6] @min-[340px]:max-w-none"
             >
-              <div className="flex flex-row justify-between items-center gap-3 p-3 shrink-0">
-                <Skeleton className="w-8 h-8 rounded-full" />
-                <Skeleton className="h-4 w-24" />
-              </div>
-              <div className="flex flex-1 p-0 relative overflow-hidden min-h-0">
-                <Skeleton className="w-full h-full" />
-              </div>
-              <div className="flex flex-row-reverse shrink-0 items-end justify-between content-center p-3">
-                <Skeleton className="w-8 h-8 rounded-full" />
-                <Skeleton className="h-4 w-20" />
-              </div>
-            </Card>
+              <Skeleton className="absolute inset-x-[18.5%] top-[9.3%] bottom-[20.7%] rounded-none bg-neutral-200" />
+              <Skeleton className="absolute inset-x-[30%] bottom-[5%] h-[5%] bg-neutral-200" />
+            </div>
           ))}
         </div>
       </div>
-    </div>
+    </PageShell>
   )
 }

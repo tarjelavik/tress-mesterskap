@@ -1,35 +1,44 @@
+import { Trophy } from "lucide-react"
 import Link from "next/link"
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import FormattedDate from "@/components/date"
+import { PageHeader, PageShell } from "@/components/page"
 import { getAllTournaments } from "@/lib/api"
 
 export default async function TournamentsPage() {
   const tournaments = await getAllTournaments()
   return (
-    <div className="flex-col flex">
-      <div className="flex-1 space-y-4 p-8 pt-0">
-        <h2 className="text-3xl font-bold tracking-tight">Turneringer</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {tournaments.map((tournament) => (
-            <Link
-              href={`/tournaments/${tournament._id}`}
-              key={tournament._id}
-              className="group"
-            >
-              <Card className="h-full transition-all hover:shadow-lg hover:scale-[1.02]">
-                <CardHeader>
-                  <CardTitle>{tournament.name}</CardTitle>
-                  <CardDescription>{tournament.description}</CardDescription>
-                </CardHeader>
-              </Card>
-            </Link>
-          ))}
-        </div>
+    <PageShell>
+      <PageHeader
+        title="Turneringer"
+        description="Cuper og mesterskap i tress."
+      />
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        {tournaments.map((tournament) => (
+          <Link
+            href={`/tournaments/${tournament._id}`}
+            key={tournament._id}
+            className="group flex flex-col gap-3 rounded-xl border bg-card p-5 transition-colors hover:border-foreground/30"
+          >
+            <Trophy className="size-5 text-muted-foreground transition-colors group-hover:text-foreground" />
+            <div className="min-w-0 space-y-1">
+              <h2 className="truncate font-semibold">{tournament.name}</h2>
+              {tournament.description && (
+                <p className="line-clamp-2 text-sm text-muted-foreground">
+                  {tournament.description}
+                </p>
+              )}
+            </div>
+            <div className="mt-auto flex items-center justify-between pt-1 text-xs text-muted-foreground">
+              <span className="uppercase tracking-wider">
+                {tournament.matches.length} spill
+              </span>
+              {tournament.gameStart && (
+                <FormattedDate dateString={tournament.gameStart} />
+              )}
+            </div>
+          </Link>
+        ))}
       </div>
-    </div>
+    </PageShell>
   )
 }

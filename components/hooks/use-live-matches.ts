@@ -99,7 +99,7 @@ export function useLiveMatches() {
       next.addEventListener("ping", armWatchdog)
       next.onerror = () => {
         // The browser retries on its own. Only show "offline" if that drags on,
-        // so the planned reconnect every few minutes doesn't flash red.
+        // so the planned reconnect every minute doesn't flash red.
         if (!offlineTimer) {
           offlineTimer = setTimeout(() => {
             setConnected(false)
