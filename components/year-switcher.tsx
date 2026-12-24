@@ -1,91 +1,82 @@
 "use client"
 
-import { CaretSortIcon } from "@radix-ui/react-icons"
-import Link from "next/link"
-import { useSelectedLayoutSegment } from "next/navigation"
-import * as React from "react"
+import { CaretSortIcon, CheckIcon } from "@radix-ui/react-icons"
+import { useRouter, useSelectedLayoutSegment } from "next/navigation"
+import { useState } from "react"
 import { cn } from "@/components/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
   Command,
-  CommandEmpty,
   CommandGroup,
-  CommandInput,
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
-import { Dialog } from "@/components/ui/dialog"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
 
-type PopoverTriggerProps = React.ComponentPropsWithoutRef<typeof PopoverTrigger>
+const ALL_YEARS = "all"
 
-interface YearSwitcherProps extends PopoverTriggerProps {
-  years: string[]
-  currentYear: string
-}
-
-export default function YearSwitcher({
-  years,
-  currentYear,
-  className,
-}: YearSwitcherProps) {
+export default function YearSwitcher({ years }: { years: string[] }) {
+  const router = useRouter()
   const segment = useSelectedLayoutSegment()
-  const [open, setOpen] = React.useState(false)
-  const [showNewYearDialog, setShowNewYearDialog] = React.useState(false)
+  const [open, setOpen] = useState(false)
+
+  const active = segment && /^\d{4}$/.test(segment) ? segment : ALL_YEARS
+  const options = [
+    { value: ALL_YEARS, label: "Sammenlagt for alle år", href: "/leaderboard" },
+    ...[...years]
+      .sort()
+      .reverse()
+      .map((year) => ({
+        value: year,
+        label: year,
+        href: `/leaderboard/${year}`,
+      })),
+  ]
 
   return (
-    <Dialog open={showNewYearDialog} onOpenChange={setShowNewYearDialog}>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            role="combobox"
-            aria-expanded={open}
-            aria-label="Select a team"
-            className={cn("w-[200px] justify-between", className)}
-          >
-            {segment?.length === 4 ? `${segment}` : "Sammenlagt for alle år"}
-            <CaretSortIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-[200px] p-0">
-          <Command>
-            <CommandList>
-              <CommandInput placeholder="Søk etter år..." />
-              <CommandEmpty>Ingen resultat for dette året</CommandEmpty>
-              <CommandGroup heading="Andre år">
-                {years
-                  .filter((year) => year !== currentYear)
-                  .map((year) => {
-                    const isActive = year === segment
-                    return (
-                      <CommandItem
-                        key={year}
-                        onSelect={() => {
-                          setOpen(false)
-                        }}
-                        className={cn(
-                          "text-sm",
-                          isActive
-                            ? "bg-muted text-muted-foreground hover:bg-muted"
-                            : "",
-                        )}
-                      >
-                        <Link className="flex" href={`/leaderboard/${year}`}>
-                          {year}
-                        </Link>
-                      </CommandItem>
-                    )
-                  })}
-              </CommandGroup>
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
-    </Dialog>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-expanded={open}
+          aria-label="Velg år"
+          className="w-[210px] justify-between"
+        >
+          {options.find((option) => option.value === active)?.label}
+          <CaretSortIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[210px] p-0" align="start">
+        <Command>
+          <CommandList>
+            <CommandGroup>
+              {options.map((option) => (
+                <CommandItem
+                  key={option.value}
+                  value={option.label}
+                  onSelect={() => {
+                    setOpen(false)
+                    if (option.value !== active) router.push(option.href)
+                  }}
+                >
+                  <CheckIcon
+                    className={cn(
+                      "mr-2 h-4 w-4",
+                      option.value === active ? "opacity-100" : "opacity-0",
+                    )}
+                  />
+                  {option.label}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   )
 }
