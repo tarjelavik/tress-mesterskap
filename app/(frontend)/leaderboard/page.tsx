@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table"
 import { getAllLeaderboard, getMatchesByYear } from "@/lib/api"
 import { getLeaderboard } from "@/lib/functions"
+import { formatExpectedWins } from "@/lib/rating"
 
 export const metadata: Metadata = {
   title: "Resultatliste",
@@ -77,7 +78,8 @@ export default async function LeaderBoardPage() {
                   <TableCell className="col-span-2 self-center">
                     {player.wins} / {player.played}
                     <span className="ml-1 text-xs text-muted-foreground">
-                      (forventet {player.expectedWins.toFixed(1)})
+                      (forventet {formatExpectedWins(player.expectedWins)}{" "}
+                      seire)
                     </span>
                   </TableCell>
                   <TableCell className="col-span-2 self-center">
