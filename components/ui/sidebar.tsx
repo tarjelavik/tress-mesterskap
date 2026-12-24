@@ -24,8 +24,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { SIDEBAR_COOKIE_NAME } from "@/lib/sidebarState"
 
-const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 const SIDEBAR_WIDTH = "16rem"
 const SIDEBAR_WIDTH_MOBILE = "18rem"
@@ -231,10 +231,14 @@ const Sidebar = React.forwardRef<
       <div
         ref={ref}
         className="group peer hidden text-sidebar-foreground md:block"
+        data-sidebar-root=""
+        data-collapsible-mode={collapsible}
         data-state={state}
         data-collapsible={state === "collapsed" ? collapsible : ""}
         data-variant={variant}
         data-side={side}
+        // SIDEBAR_STATE_SCRIPT may have set the saved state before hydration.
+        suppressHydrationWarning
       >
         {/* This is what handles the sidebar gap on desktop */}
         <div
