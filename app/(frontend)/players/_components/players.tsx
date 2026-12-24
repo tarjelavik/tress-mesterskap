@@ -62,7 +62,9 @@ export default function Players({ players }: { players: PlayerListItem[] }) {
     // Columns follow the width of this area (so the sidebar is accounted for), not the window.
     <div className="@container">
       <section className="grid grid-cols-1 gap-5 @min-[340px]:grid-cols-2 @min-[520px]:grid-cols-3 @min-[700px]:grid-cols-4 @min-[900px]:grid-cols-5">
-        {players.map((player) => {
+        {players.map((player, position) => {
+          // The first rows are above the fold; lazy-loading them hurts LCP.
+          const loading = position < 10 ? "eager" : "lazy"
           const hash = hashOf(player._id)
           const suit = SUITS[hash % SUITS.length]
           const index = initials(player.name ?? "").charAt(0) || "?"
@@ -97,6 +99,7 @@ export default function Players({ players }: { players: PlayerListItem[] }) {
                         .url()}
                       alt={player.name ?? ""}
                       fill
+                      loading={loading}
                       sizes="(min-width: 1280px) 12vw, (min-width: 768px) 20vw, 40vw"
                       className="border border-neutral-800 object-cover"
                     />
@@ -105,6 +108,7 @@ export default function Players({ players }: { players: PlayerListItem[] }) {
                       src={FACE_CARDS[hash % FACE_CARDS.length]}
                       alt=""
                       fill
+                      loading={loading}
                       sizes="200px"
                       className="object-fill"
                     />

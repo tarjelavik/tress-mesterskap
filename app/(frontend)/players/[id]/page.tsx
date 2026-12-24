@@ -70,7 +70,7 @@ export default async function PlayerPage({
             width={96}
             height={96}
             className="size-24 shrink-0 rounded-full object-cover shadow-md ring-2 ring-border"
-            priority
+            preload
           />
         )}
         <div className="space-y-1 min-w-0">

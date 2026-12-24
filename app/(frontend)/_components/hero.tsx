@@ -13,7 +13,7 @@ export default function Hero({ since }: { since: number | null }) {
         src={urlForImage(HERO_IMAGE).width(1800).height(900).fit("crop").url()}
         alt=""
         fill
-        priority
+        preload
         sizes="100vw"
         className="-z-20 object-cover contrast-105 saturate-90"
       />
