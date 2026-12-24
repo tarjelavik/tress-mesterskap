@@ -281,17 +281,19 @@ export function MatchScreen({
             </Badge>
           </Flex>
 
-          <Flex gap={2}>
+          <Flex gap={2} wrap="wrap">
             {entries.map((entry, index) => (
               <Card
                 key={entry.playerId}
-                flex={1}
-                padding={2}
-                radius={2}
+                paddingY={1}
+                paddingLeft={1}
+                paddingRight={3}
+                radius={4}
                 border
                 tone={
                   hasLeader && sums[index] === best ? "positive" : "default"
                 }
+                title={entry.name}
               >
                 <Flex align="center" gap={2}>
                   <PlayerAvatar
@@ -299,14 +301,9 @@ export function MatchScreen({
                     imageUrl={entry.imageUrl}
                     size={0}
                   />
-                  <Stack gap={1}>
-                    <Text size={0} muted textOverflow="ellipsis">
-                      {entry.name.split(" ")[0]}
-                    </Text>
-                    <Text size={2} weight="bold">
-                      {sums[index]}
-                    </Text>
-                  </Stack>
+                  <Text size={2} weight="bold">
+                    {sums[index]}
+                  </Text>
                 </Flex>
               </Card>
             ))}
