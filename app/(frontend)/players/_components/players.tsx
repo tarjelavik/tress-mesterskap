@@ -51,8 +51,8 @@ function Index({
         className,
       )}
     >
-      <span className="text-[10cqw]">{text}</span>
-      <span className="text-[11cqw]">{suit.symbol}</span>
+      <span className="text-[11cqw]">{text}</span>
+      <span className="-mt-[1cqw] text-[16cqw]">{suit.symbol}</span>
     </div>
   )
 }
@@ -76,16 +76,16 @@ export default function Players({ players }: { players: PlayerListItem[] }) {
               <Index
                 text={index}
                 suit={suit}
-                className="top-[5cqw] left-[5cqw]"
+                className="top-[5cqw] left-[4.5cqw]"
               />
               <Index
                 text={index}
                 suit={suit}
-                className="right-[5cqw] bottom-[5cqw] rotate-180"
+                className="right-[4.5cqw] bottom-[5cqw] rotate-180"
               />
 
               {/* The framed picture, like the court on a face card */}
-              <div className="absolute inset-x-[17cqw] top-[11cqw] bottom-[33cqw] overflow-hidden border border-neutral-800 bg-white">
+              <div className="absolute inset-x-[20cqw] top-[15cqw] bottom-[31cqw] overflow-hidden border border-neutral-800 bg-white">
                 {player.mainRepresentation ? (
                   <Image
                     src={urlForImage(player.mainRepresentation)
@@ -109,11 +109,11 @@ export default function Players({ players }: { players: PlayerListItem[] }) {
                 )}
               </div>
 
-              <div className="absolute inset-x-[20cqw] bottom-[6cqw] text-center font-serif">
-                <div className="line-clamp-2 text-[6.8cqw] leading-[1.1] font-semibold">
+              <div className="absolute inset-x-[21cqw] bottom-[5cqw] text-center font-serif">
+                <div className="line-clamp-2 text-[5.8cqw] leading-[1.1] font-semibold">
                   {player.name}
                 </div>
-                <div className="mt-[1cqw] text-[4.6cqw] tracking-[0.15em] text-neutral-500 uppercase">
+                <div className="mt-[1cqw] text-[4.2cqw] tracking-[0.15em] text-neutral-500 uppercase">
                   {player.games} spill
                 </div>
               </div>
