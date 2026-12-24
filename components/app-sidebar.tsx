@@ -8,6 +8,7 @@ import {
   TrophyIcon,
   Users,
 } from "lucide-react"
+import Link from "next/link"
 import type * as React from "react"
 import { ModeToggle } from "@/components/mode-toggle"
 import { NavMain } from "@/components/nav-main"
@@ -63,10 +64,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               asChild
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
-              <a href="/">
+              <Link href="/">
                 <SpadeIcon className="!size-5" />
                 <span className="text-base font-semibold">VM i Tress</span>
-              </a>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
