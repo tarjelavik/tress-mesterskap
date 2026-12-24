@@ -59,68 +59,71 @@ function Index({
 
 export default function Players({ players }: { players: PlayerListItem[] }) {
   return (
-    <section className="grid grid-cols-1 gap-5 min-[380px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-      {players.map((player) => {
-        const hash = hashOf(player._id)
-        const suit = SUITS[hash % SUITS.length]
-        const index = initials(player.name ?? "").charAt(0) || "?"
-        return (
-          <Link
-            key={player._id}
-            href={`/players/${player._id}`}
-            className="@container group mx-auto block w-full max-w-[17rem] min-[380px]:max-w-none"
-            aria-label={`${player.name}, ${player.games} spill`}
-          >
-            {/* A real card is 63 × 88 mm: 5 : 7. It stays light in dark mode, like paper. */}
-            <div className="relative aspect-[5/7] overflow-hidden rounded-[6cqw] border border-neutral-300 bg-[#fbfaf6] text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.12),0_6px_14px_-6px_rgba(0,0,0,0.25)] transition-all duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_2px_4px_rgba(0,0,0,0.12),0_14px_24px_-8px_rgba(0,0,0,0.35)]">
-              <Index
-                text={index}
-                suit={suit}
-                className="top-[5cqw] left-[4.5cqw]"
-              />
-              <Index
-                text={index}
-                suit={suit}
-                className="right-[4.5cqw] bottom-[5cqw] rotate-180"
-              />
+    // Columns follow the width of this area (so the sidebar is accounted for), not the window.
+    <div className="@container">
+      <section className="grid grid-cols-1 gap-5 @min-[340px]:grid-cols-2 @min-[520px]:grid-cols-3 @min-[700px]:grid-cols-4 @min-[900px]:grid-cols-5">
+        {players.map((player) => {
+          const hash = hashOf(player._id)
+          const suit = SUITS[hash % SUITS.length]
+          const index = initials(player.name ?? "").charAt(0) || "?"
+          return (
+            <Link
+              key={player._id}
+              href={`/players/${player._id}`}
+              className="@container group mx-auto block w-full max-w-[17rem] min-[380px]:max-w-none"
+              aria-label={`${player.name}, ${player.games} spill`}
+            >
+              {/* A real card is 63 × 88 mm: 5 : 7. It stays light in dark mode, like paper. */}
+              <div className="relative aspect-[5/7] overflow-hidden rounded-[6cqw] border border-neutral-300 bg-[#fbfaf6] text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.12),0_6px_14px_-6px_rgba(0,0,0,0.25)] transition-all duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_2px_4px_rgba(0,0,0,0.12),0_14px_24px_-8px_rgba(0,0,0,0.35)]">
+                <Index
+                  text={index}
+                  suit={suit}
+                  className="top-[5cqw] left-[4.5cqw]"
+                />
+                <Index
+                  text={index}
+                  suit={suit}
+                  className="right-[4.5cqw] bottom-[5cqw] rotate-180"
+                />
 
-              {/* The framed picture, like the court on a face card */}
-              <div className="absolute inset-x-[18.5cqw] top-[13cqw] bottom-[29cqw] overflow-hidden bg-white">
-                {player.mainRepresentation ? (
-                  <Image
-                    src={urlForImage(player.mainRepresentation)
-                      .width(420)
-                      .height(560)
-                      .fit("crop")
-                      .url()}
-                    alt={player.name ?? ""}
-                    fill
-                    sizes="(min-width: 1280px) 12vw, (min-width: 768px) 20vw, 40vw"
-                    className="border border-neutral-800 object-cover"
-                  />
-                ) : (
-                  <Image
-                    src={FACE_CARDS[hash % FACE_CARDS.length]}
-                    alt=""
-                    fill
-                    sizes="200px"
-                    className="object-fill"
-                  />
-                )}
-              </div>
+                {/* The framed picture, like the court on a face card */}
+                <div className="absolute inset-x-[18.5cqw] top-[13cqw] bottom-[29cqw] overflow-hidden bg-white">
+                  {player.mainRepresentation ? (
+                    <Image
+                      src={urlForImage(player.mainRepresentation)
+                        .width(420)
+                        .height(560)
+                        .fit("crop")
+                        .url()}
+                      alt={player.name ?? ""}
+                      fill
+                      sizes="(min-width: 1280px) 12vw, (min-width: 768px) 20vw, 40vw"
+                      className="border border-neutral-800 object-cover"
+                    />
+                  ) : (
+                    <Image
+                      src={FACE_CARDS[hash % FACE_CARDS.length]}
+                      alt=""
+                      fill
+                      sizes="200px"
+                      className="object-fill"
+                    />
+                  )}
+                </div>
 
-              <div className="absolute inset-x-[21cqw] bottom-[5cqw] text-center font-serif">
-                <div className="line-clamp-2 text-[5.8cqw] leading-[1.1] font-semibold">
-                  {player.name}
-                </div>
-                <div className="mt-[1cqw] text-[4.2cqw] tracking-[0.15em] text-neutral-500 uppercase">
-                  {player.games} spill
+                <div className="absolute inset-x-[21cqw] bottom-[5cqw] text-center font-serif">
+                  <div className="line-clamp-2 text-[5.8cqw] leading-[1.1] font-semibold">
+                    {player.name}
+                  </div>
+                  <div className="mt-[1cqw] text-[4.2cqw] tracking-[0.15em] text-neutral-500 uppercase">
+                    {player.games} spill
+                  </div>
                 </div>
               </div>
-            </div>
-          </Link>
-        )
-      })}
-    </section>
+            </Link>
+          )
+        })}
+      </section>
+    </div>
   )
 }
