@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { cn } from "@/components/lib/utils"
+import { Skeleton } from "@/components/ui/skeleton"
 
 /** The padded column every page's content sits in. */
 export function PageShell({
@@ -42,6 +43,33 @@ export function PageHeader({
         )}
       </div>
       {actions}
+    </div>
+  )
+}
+
+/**
+ * Placeholder with the same box sizes as PageHeader (a 36 px title line and a
+ * 20 px description line), so the page does not move when the real one arrives.
+ */
+export function PageHeaderSkeleton({
+  description = true,
+  wrapsOnPhone = false,
+}: {
+  description?: boolean
+  /** The real description runs to two lines on a phone. */
+  wrapsOnPhone?: boolean
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0 space-y-1">
+        <Skeleton className="h-9 w-56" />
+        {description && (
+          <div className="space-y-0">
+            <Skeleton className="h-5 w-full max-w-md" />
+            {wrapsOnPhone && <Skeleton className="mt-0 h-5 w-2/3 sm:hidden" />}
+          </div>
+        )}
+      </div>
     </div>
   )
 }
