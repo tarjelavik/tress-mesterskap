@@ -1,0 +1,118 @@
+/**
+ * Numbers for the player page, derived from the games a player took part in.
+ * Every game carries the results of all players in it, so the player can be
+ * compared with the opponents they actually faced.
+ */
+
+export const ROUND_NAMES = [
+  "To tress",
+  "En av hver",
+  "Tre tress",
+  "To serier",
+  "Sisten",
+] as const
+
+type ResultLike = {
+  player?: { _ref?: string | null } | null
+  score?: readonly number[] | null
+}
+
+export type StatsGame = {
+  _id?: string
+  name?: string | null
+  gameStart?: string | null
+  results?: readonly ResultLike[] | null
+}
+
+const sumOf = (values: readonly number[]) =>
+  values.reduce((sum, value) => sum + value, 0)
+
+const mean = (values: readonly number[]) =>
+  values.length ? sumOf(values) / values.length : 0
+
+export type RoundAverages = {
+  /** Number of games the averages are based on. */
+  games: number
+  /** The player's average score per round (lower is better). */
+  player: number[]
+  /** The average score of the opponents in the same games, per round. */
+  field: number[]
+}
+
+/**
+ * Average score per round for the player and for their opponents in the same games.
+ * Only games where the player and at least one opponent have scores are counted.
+ */
+export function getRoundAverages(
+  playerId: string,
+  games: readonly StatsGame[],
+  rounds = ROUND_NAMES.length,
+): RoundAverages {
+  const playerScores: number[][] = Array.from({ length: rounds }, () => [])
+  const fieldScores: number[][] = Array.from({ length: rounds }, () => [])
+  let counted = 0
+
+  for (const game of games) {
+    const results = (game.results ?? []).filter((r) => r.player?._ref)
+    const own = results.find((r) => r.player?._ref === playerId)
+    const others = results.filter((r) => r.player?._ref !== playerId)
+    if (!own?.score || others.length === 0) continue
+
+    counted += 1
+    for (let round = 0; round < rounds; round++) {
+      playerScores[round].push(own.score[round] ?? 0)
+      for (const other of others) {
+        fieldScores[round].push(other.score?.[round] ?? 0)
+      }
+    }
+  }
+
+  return {
+    games: counted,
+    player: playerScores.map(mean),
+    field: fieldScores.map(mean),
+  }
+}
+
+export type GameTotal = {
+  total: number
+  name: string | null
+  gameStart: string | null
+}
+
+/** The player's lowest and highest game total. Null when they have no games. */
+export function getBestAndWorstGame(
+  playerId: string,
+  games: readonly StatsGame[],
+): { best: GameTotal; worst: GameTotal } | null {
+  const totals: GameTotal[] = []
+  for (const game of games) {
+    const own = game.results?.find((r) => r.player?._ref === playerId)
+    if (!own?.score?.length) continue
+    totals.push({
+      total: sumOf(own.score),
+      name: game.name ?? null,
+      gameStart: game.gameStart ?? null,
+    })
+  }
+  if (totals.length === 0) return null
+
+  const byTotal = [...totals].sort((a, b) => a.total - b.total)
+  return { best: byTotal[0], worst: byTotal[byTotal.length - 1] }
+}
+
+/**
+ * The round where the player does best and worst compared with their opponents.
+ * A negative difference means a lower (better) score than the field.
+ */
+export function getRoundStrengths({ player, field }: RoundAverages) {
+  const differences = player.map((value, round) => ({
+    round,
+    name: ROUND_NAMES[round] ?? `Runde ${round + 1}`,
+    difference: value - field[round],
+  }))
+  if (differences.length === 0) return null
+
+  const sorted = [...differences].sort((a, b) => a.difference - b.difference)
+  return { strongest: sorted[0], weakest: sorted[sorted.length - 1] }
+}

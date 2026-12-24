@@ -20,11 +20,21 @@ import {
   GiCardJackClubs,
   GiCardQueenClubs,
 } from "react-icons/gi"
+import { cn } from "@/components/lib/utils"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { bestScorePerRound, MATCH_ROUNDS, rankRows } from "@/lib/matchTable"
 import { urlForImage } from "@/lib/sanity.image"
 import type { MatchResult } from "@/lib/types"
 
@@ -137,22 +147,23 @@ function RoundHeader({ roundNumber }: { roundNumber: number }) {
 
   return (
     <>
-      {/* Show card icons on md only (hidden on lg+) */}
+      {/* Card icons on md only (hidden on lg+) */}
       <CardRows rows={cards} className="hidden md:block lg:hidden" />
 
-      {/* Show number with info icon on sm and below, and lg and above */}
-      <div className="flex items-center gap-1 md:hidden lg:flex">
+      {/* Number with info icon on sm and below, and on lg and above */}
+      <div className="flex items-center justify-center gap-1 md:hidden lg:flex">
         <span className="font-semibold">{roundNumber}</span>
         <Popover>
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="inline-flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 p-1 transition-colors"
+              aria-label={`Kort i runde ${roundNumber}`}
+              className="inline-flex items-center justify-center rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
-              <InfoIcon className="h-3 w-3 text-gray-500 dark:text-gray-400" />
+              <InfoIcon className="h-3 w-3" />
             </button>
           </PopoverTrigger>
-          <PopoverContent className="w-auto p-3" align="start">
+          <PopoverContent className="w-auto p-3" align="center">
             <CardRows rows={cards} className="space-y-2" />
           </PopoverContent>
         </Popover>
@@ -161,133 +172,134 @@ function RoundHeader({ roundNumber }: { roundNumber: number }) {
   )
 }
 
-export default function MatchTable({ data }: { data: MatchResult[] | null }) {
-  const headers = [
-    { key: "player", label: "" },
-    ...[1, 2, 3, 4, 5].map((roundNumber) => ({
-      key: `round-${roundNumber}`,
-      label: <RoundHeader roundNumber={roundNumber} />,
-    })),
-    { key: "total", label: "Totalt" },
-  ]
+function ScoreCell({ score, isBest }: { score: number; isBest: boolean }) {
+  const isDiamond = score === 0
+  const isHot = score >= 90
 
-  const headerRow = (
-    <thead>
-      <tr>
-        {headers.map((head) => (
-          <th
-            style={{ verticalAlign: "bottom" }}
-            className="px-2 py-1"
-            key={head.key}
-          >
-            {head.label}
-          </th>
-        ))}
-      </tr>
-    </thead>
+  return (
+    <TableCell className="px-1 py-2 text-center">
+      <span
+        className={cn(
+          "inline-flex min-w-10 items-center justify-center gap-1 rounded-md px-1.5 py-0.5 text-sm tabular-nums",
+          isDiamond &&
+            "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-200",
+          isHot &&
+            "bg-red-100 text-red-900 dark:bg-red-900/30 dark:text-red-200",
+          !isDiamond &&
+            !isHot &&
+            isBest &&
+            "font-semibold text-emerald-700 dark:text-emerald-300",
+        )}
+      >
+        {score}
+        {isDiamond && <span aria-label="null poeng">💎</span>}
+        {isHot && <span aria-label="mange poeng">🔥</span>}
+      </span>
+    </TableCell>
   )
+}
 
-  const results = data || []
+export default function MatchTable({ data }: { data: MatchResult[] | null }) {
+  // Results without a player can't be shown.
+  const rows = rankRows((data ?? []).filter((result) => result?.player?._id))
 
-  // Filter out results without players and handle null/undefined cases
-  const validResults = results.filter((result) => result?.player?._id)
-
-  const getScoreDisplay = (round: number) => {
-    if (round >= 90) return `${round} 🔥`
-    if (round === 0) return `${round} 💎`
-    return `${round}`
-  }
-
-  const getBackgroundColor = (round: number) => {
-    if (round === 0) return "bg-green-100 dark:bg-green-900/30"
-    if (round > 90) return "bg-red-100 dark:bg-red-900/30"
-    return ""
-  }
-
-  // Show message if no valid results
-  if (validResults.length === 0) {
+  if (rows.length === 0) {
     return (
-      <div className="w-full p-4 text-center text-gray-500 dark:text-gray-400">
-        <p>No players added yet. Add players to start tracking scores.</p>
+      <div className="w-full rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
+        Ingen spillere er lagt til ennå.
       </div>
     )
   }
 
-  const playerColumn = validResults.map((result, index) => {
-    const playerId = result.player?._id || `player-${index}`
-    const playerName = result.player?.name || "Unknown Player"
-    const score = result.score || []
-
-    return (
-      <tr
-        key={playerId}
-        className={`${index % 2 === 0 ? "bg-white dark:bg-gray-800" : "bg-gray-50 dark:bg-gray-800/50"}`}
-      >
-        <td className="border dark:border-gray-700 px-2 sm:py-1">
-          <div className="flex flex-row gap-x-3 flex-nowrap items-center">
-            {result?.player?.mainRepresentation ? (
-              <Image
-                alt=""
-                className="rounded-full object-cover shrink-0 hidden sm:block"
-                src={urlForImage(result.player.mainRepresentation)
-                  .height(25)
-                  .width(25)
-                  .url()}
-                width={24}
-                height={24}
-              />
-            ) : (
-              <div className="rounded-full bg-gray-200 dark:bg-gray-700 w-6 h-6 shrink-0 aspect-square hidden sm:block"></div>
-            )}
-            {result.player?._id ? (
-              <Link
-                href={`/players/${result.player._id}`}
-                className="dark:text-gray-100"
-              >
-                <span className="hidden sm:inline">
-                  {playerName} {result.isWinner && "⭐"}
-                </span>
-                <span className="sm:hidden">
-                  {initials(playerName)} {result.isWinner && "⭐"}
-                </span>
-              </Link>
-            ) : (
-              <span className="dark:text-gray-100">
-                <span className="hidden sm:inline">
-                  {playerName} {result.isWinner && "⭐"}
-                </span>
-                <span className="sm:hidden">
-                  {initials(playerName)} {result.isWinner && "⭐"}
-                </span>
-              </span>
-            )}
-          </div>
-        </td>
-        {score
-          .map((value, roundIndex) => ({ round: roundIndex + 1, value }))
-          .map(({ round: roundNumber, value: round }) => (
-            <td
-              className={`border dark:border-gray-700 px-2 py-1 text-sm dark:text-gray-100 ${getBackgroundColor(round)}`}
-              key={roundNumber}
-            >
-              {getScoreDisplay(round)}
-            </td>
-          ))}
-        <td
-          className={`border dark:border-gray-700 px-2 py-1 text-sm dark:text-gray-100 ${result.isWinner ? "font-bold text-yellow-900 dark:text-yellow-100 bg-yellow-300 dark:bg-yellow-600" : ""}`}
-        >
-          {score.reduce((a, b) => a + b, 0)}
-        </td>
-      </tr>
-    )
-  })
+  const bestPerRound = bestScorePerRound(rows)
 
   return (
-    <div className="w-full overflow-scroll">
-      <table className="table-auto ">
-        {headerRow}
-        <tbody>{playerColumn}</tbody>
-      </table>
+    <div className="w-full overflow-hidden rounded-lg border">
+      <Table>
+        <TableHeader>
+          <TableRow className="bg-muted/40 hover:bg-muted/40">
+            <TableHead className="sticky left-0 z-10 bg-muted/40 pl-3">
+              Spiller
+            </TableHead>
+            {Array.from({ length: MATCH_ROUNDS }, (_, index) => index + 1).map(
+              (roundNumber) => (
+                <TableHead
+                  key={`round-${roundNumber}`}
+                  className="px-1 text-center align-bottom"
+                >
+                  <RoundHeader roundNumber={roundNumber} />
+                </TableHead>
+              ),
+            )}
+            <TableHead className="pr-3 text-right">Totalt</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map(({ result, scores, total, placement }) => {
+            const player = result.player
+            const name = player?.name || "Ukjent spiller"
+            const tint = result.isWinner
+              ? "bg-amber-50 hover:bg-amber-50 dark:bg-amber-950/20 dark:hover:bg-amber-950/20"
+              : ""
+
+            return (
+              <TableRow key={player?._id} className={tint}>
+                <TableCell
+                  className={cn(
+                    "sticky left-0 z-10 bg-card py-2 pl-3",
+                    result.isWinner && "bg-amber-50 dark:bg-[#26200f]",
+                  )}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="w-4 text-center text-xs tabular-nums text-muted-foreground">
+                      {Math.ceil(placement)}
+                    </span>
+                    {player?.mainRepresentation ? (
+                      <Image
+                        alt=""
+                        className="size-7 shrink-0 rounded-full object-cover"
+                        src={urlForImage(player.mainRepresentation)
+                          .height(56)
+                          .width(56)
+                          .url()}
+                        width={28}
+                        height={28}
+                      />
+                    ) : (
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-medium text-muted-foreground">
+                        {initials(name)}
+                      </span>
+                    )}
+                    <Link
+                      href={`/players/${player?._id}`}
+                      className="whitespace-nowrap font-medium hover:underline"
+                    >
+                      <span className="hidden sm:inline">{name}</span>
+                      <span className="sm:hidden">{initials(name)}</span>
+                    </Link>
+                    {result.isWinner && <span aria-label="vinner">⭐</span>}
+                  </div>
+                </TableCell>
+                {scores.map((score, index) => (
+                  <ScoreCell
+                    key={`${player?._id}-round-${index + 1}`}
+                    score={score}
+                    isBest={bestPerRound[index] === score}
+                  />
+                ))}
+                <TableCell
+                  className={cn(
+                    "pr-3 text-right text-base tabular-nums",
+                    result.isWinner ? "font-bold" : "font-semibold",
+                  )}
+                >
+                  {total}
+                </TableCell>
+              </TableRow>
+            )
+          })}
+        </TableBody>
+      </Table>
     </div>
   )
 }
