@@ -85,7 +85,7 @@ export default function Players({ players }: { players: PlayerListItem[] }) {
               />
 
               {/* The framed picture, like the court on a face card */}
-              <div className="absolute inset-x-[20cqw] top-[15cqw] bottom-[31cqw] overflow-hidden border border-neutral-800 bg-white">
+              <div className="absolute inset-x-[18.5cqw] top-[13cqw] bottom-[29cqw] overflow-hidden bg-white">
                 {player.mainRepresentation ? (
                   <Image
                     src={urlForImage(player.mainRepresentation)
@@ -96,7 +96,7 @@ export default function Players({ players }: { players: PlayerListItem[] }) {
                     alt={player.name ?? ""}
                     fill
                     sizes="(min-width: 1280px) 12vw, (min-width: 768px) 20vw, 40vw"
-                    className="object-cover"
+                    className="border border-neutral-800 object-cover"
                   />
                 ) : (
                   <Image
@@ -104,7 +104,7 @@ export default function Players({ players }: { players: PlayerListItem[] }) {
                     alt=""
                     fill
                     sizes="200px"
-                    className="object-contain p-[3cqw]"
+                    className="object-fill"
                   />
                 )}
               </div>
