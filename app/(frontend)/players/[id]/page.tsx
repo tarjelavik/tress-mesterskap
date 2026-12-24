@@ -8,6 +8,7 @@ import { PageShell } from "@/components/page"
 import StatCard from "@/components/stat-card"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { getPlayer } from "@/lib/api"
 import { getPlayerAverageScore } from "@/lib/functions"
 import {
@@ -15,6 +16,7 @@ import {
   getGameSeries,
   getRoundAverages,
   getRoundStrengths,
+  getSeriesYears,
 } from "@/lib/playerStats"
 import { formatExpectedWins, formatRating, getPlayerRating } from "@/lib/rating"
 import { urlForImage } from "@/lib/sanity.image"
@@ -55,6 +57,7 @@ export default async function PlayerPage({
   const rounds = getRoundAverages(player._id, player.games)
   const strengths = getRoundStrengths(rounds)
   const series = getGameSeries(player._id, player.games)
+  const hasYears = getSeriesYears(series).length > 1
 
   return (
     <PageShell>
@@ -138,7 +141,9 @@ export default async function PlayerPage({
         </CardHeader>
         {rounds.games >= MIN_GAMES_FOR_COMPARISON && (
           <CardContent>
-            <Suspense>
+            <Suspense
+              fallback={<Skeleton className="h-[300px] w-full sm:h-[360px]" />}
+            >
               <DynamicRoundComparisonGraph
                 playerName={player.name ?? "Spilleren"}
                 player={rounds.player}
@@ -161,7 +166,16 @@ export default async function PlayerPage({
             </p>
           </CardHeader>
           <CardContent>
-            <Suspense>
+            <Suspense
+              fallback={
+                <div className="space-y-4">
+                  <Skeleton
+                    className={hasYears ? "h-9 w-[130px]" : "h-8 w-56"}
+                  />
+                  <Skeleton className="h-[320px] w-full sm:h-[420px]" />
+                </div>
+              }
+            >
               <DynamicProgressGraph games={series} />
             </Suspense>
           </CardContent>
