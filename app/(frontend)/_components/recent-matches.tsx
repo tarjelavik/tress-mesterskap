@@ -24,7 +24,7 @@ export default function RecentMatches({ matches }: { matches: MatchData[] }) {
 
       <div className="grid gap-3 md:grid-cols-3">
         {matches.map((match) => {
-          const rows = rankRows(match.results ?? []).slice(0, 3)
+          const rows = rankRows(match.results ?? [])
           return (
             <Link
               key={match._id}
