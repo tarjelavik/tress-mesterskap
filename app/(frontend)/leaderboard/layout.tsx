@@ -17,7 +17,6 @@ export default async function LeaderboardLayout({
   children: React.ReactNode
 }) {
   const years = await getMatchesByYear()
-  const currentYear = new Date().getFullYear().toString()
 
   return (
     <>
@@ -52,7 +51,7 @@ export default async function LeaderboardLayout({
                 <ChevronRight />
               </BreadcrumbSeparator>
               <BreadcrumbItem>
-                <YearSwitcher years={years} currentYear={currentYear} />
+                <YearSwitcher years={years} />
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
