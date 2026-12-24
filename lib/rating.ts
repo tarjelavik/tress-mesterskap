@@ -127,3 +127,33 @@ export function getPlayerRating(
 /** Expected wins with a Norwegian decimal comma, e.g. "30,6". */
 export const formatExpectedWins = (value: number) =>
   value.toFixed(1).replace(".", ",")
+
+/** A rating as shown on the site: one decimal and a Norwegian comma, e.g. "56,3". */
+export const formatRating = (rating: number) =>
+  (Math.round(rating * 10) / 10).toFixed(1).replace(".", ",")
+
+type Rankable = {
+  name?: string | null
+  rating: number
+  provisional: boolean
+  wins: number
+  played: number
+  average: number
+}
+
+/**
+ * Leaderboard order. Players with very few games come last. Ratings are compared
+ * as shown (one decimal), so two players who look level are separated by, in turn:
+ * more wins, a lower average total, more games played, then name.
+ */
+export function compareLeaderboard(a: Rankable, b: Rankable): number {
+  const shown = (row: Rankable) => Math.round(row.rating * 10)
+  return (
+    Number(a.provisional) - Number(b.provisional) ||
+    shown(b) - shown(a) ||
+    b.wins - a.wins ||
+    a.average - b.average ||
+    b.played - a.played ||
+    (a.name ?? "").localeCompare(b.name ?? "", "nb")
+  )
+}

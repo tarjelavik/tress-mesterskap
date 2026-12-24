@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/table"
 import { getAllPlayersByYear } from "@/lib/api"
 import { getLeaderboard } from "@/lib/functions"
-import { formatExpectedWins } from "@/lib/rating"
+import { formatExpectedWins, formatRating } from "@/lib/rating"
 
 export const metadata: Metadata = {
   title: "Resultatliste",
@@ -92,7 +92,8 @@ export default async function LeaderBoardByYearPage({
               100, sist = 0, justert for antall spillere i kampen), trukket mot
               50 for spillere med få kamper. <strong>Seire</strong> viser seire
               / kamper, og hvor mange seire man kunne ventet på ren flaks.
-              Gjennomsnitt er snittsum per kamp (lavest er best).
+              Gjennomsnitt er snittsum per kamp (lavest er best). Ved lik
+              poengsum teller flest seire, så lavest gjennomsnitt.
             </TableCaption>
             <TableHeader>
               <TableRow>
@@ -116,7 +117,7 @@ export default async function LeaderBoardByYearPage({
                     {index === 0 && " ⭐"}
                   </TableCell>
                   <TableCell className="col-span-2 self-center font-semibold">
-                    {Math.round(player.rating)}
+                    {formatRating(player.rating)}
                     {player.provisional && (
                       <span className="ml-1 text-xs font-normal text-muted-foreground">
                         få kamper
