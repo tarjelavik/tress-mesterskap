@@ -14,7 +14,10 @@ const ROUNDS = [
   { name: "En av hver", text: "Legg ned ett tress og én serie." },
   { name: "Tre tress", text: "Legg ned tre tress." },
   { name: "To serier", text: "Legg ned to serier." },
-  { name: "Sisten", text: "Den avsluttende runden." },
+  {
+    name: "Sisten",
+    text: "To tress og én serie, med minst 11 kort. Det er ikke noe siste kort å kaste etter at tress og serier er lagt ned.",
+  },
 ]
 
 const CARD_VALUES = [
@@ -51,9 +54,10 @@ export default function RulesPage() {
         <div className="space-y-10">
           <Section title="Spillet">
             <p>
-              Tress er et kortspill for flere spillere. Målet er å legge ned
-              kombinasjonene runden krever før de andre, og å sitte igjen med så
-              få poeng som mulig. Lavest sum etter siste runde vinner.
+              Tress er et kortspill for flere spillere, og alle får 10 kort hver
+              runde. Målet er å legge ned kombinasjonene runden krever før de
+              andre, og å sitte igjen med så få poeng som mulig. Lavest sum
+              etter siste runde vinner.
             </p>
             <p>
               Et <Term>tress</Term> er tre eller flere kort med samme verdi. En{" "}
@@ -93,8 +97,9 @@ export default function RulesPage() {
         <div className="space-y-10">
           <Section title="Poeng i en runde">
             <p>
-              Når en runde er over, teller man kortene som er igjen på hånden.
-              Færrest poeng er best. Har man ingen kort igjen, får man null.
+              En runde er over når en spiller ikke har flere kort. Da teller man
+              kortene som er igjen på hånden. Færrest poeng er best. Har man
+              ingen kort igjen, får man null.
             </p>
             <table className="w-full max-w-sm text-left text-foreground">
               <thead className="text-xs text-muted-foreground">
