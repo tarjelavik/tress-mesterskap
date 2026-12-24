@@ -10,6 +10,7 @@ import { media } from "sanity-plugin-media"
 // Go to https://www.sanity.io/docs/api-versioning to learn how API versioning works
 import { apiVersion, dataset, projectId } from "./sanity/env"
 import { schema } from "./sanity/schemas/schema"
+import { tressTool } from "./sanity/tools/tress"
 
 export default defineConfig({
   basePath: "/studio",
@@ -19,6 +20,7 @@ export default defineConfig({
   // Add and edit the content schema in the './sanity/schema' folder
   schema,
   plugins: [
+    tressTool(),
     structureTool(),
     media(),
     // Vision is a tool that lets you query your content with GROQ in the studio
