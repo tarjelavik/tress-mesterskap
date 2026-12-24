@@ -13,7 +13,7 @@ export default function loading() {
         {skeletonKeys(12).map((key) => (
           <Card
             key={key}
-            className="flex flex-col h-full border rounded-xl shadow-xl aspect-[63/100] overflow-hidden"
+            className="aspect-[5/7] overflow-hidden rounded-[6%] bg-[#fbfaf6] dark:bg-neutral-200"
           >
             <div className="flex flex-row justify-between items-center gap-3 p-3 shrink-0">
               <Skeleton className="w-8 h-8 rounded-full" />

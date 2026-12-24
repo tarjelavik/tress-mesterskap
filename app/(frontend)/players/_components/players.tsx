@@ -1,25 +1,11 @@
 import initials from "initials"
 import Image from "next/image"
 import Link from "next/link"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { cn } from "@/components/lib/utils"
 import { urlForImage } from "@/lib/sanity.image"
 import type { PlayerListItem } from "@/lib/types"
 
-/** A stable playing card per player, so the art doesn't change on every render. */
-function cardFor(id: string) {
-  let hash = 0
-  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
-  return cards[hash % cards.length]
-}
-
-const cards: string[] = [
+const FACE_CARDS = [
   "/KH.svg",
   "/KD.svg",
   "/KC.svg",
@@ -33,69 +19,108 @@ const cards: string[] = [
   "/QS.svg",
 ] as const
 
+const SUITS = [
+  { symbol: "♠", red: false },
+  { symbol: "♥", red: true },
+  { symbol: "♦", red: true },
+  { symbol: "♣", red: false },
+] as const
+
+/** A stable number per player, so their card never changes between renders. */
+function hashOf(id: string) {
+  let hash = 0
+  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
+  return hash
+}
+
+/** The rank and suit in a corner of the card. */
+function Index({
+  text,
+  suit,
+  className,
+}: {
+  text: string
+  suit: (typeof SUITS)[number]
+  className?: string
+}) {
+  return (
+    <div
+      className={cn(
+        "absolute flex flex-col items-center font-serif leading-none font-bold",
+        suit.red ? "text-red-600" : "text-neutral-900",
+        className,
+      )}
+    >
+      <span className="text-[10cqw]">{text}</span>
+      <span className="text-[11cqw]">{suit.symbol}</span>
+    </div>
+  )
+}
+
 export default function Players({ players }: { players: PlayerListItem[] }) {
   return (
-    <section className="@container/players">
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-        {players.map((player) => (
+    <section className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+      {players.map((player) => {
+        const hash = hashOf(player._id)
+        const suit = SUITS[hash % SUITS.length]
+        const index = initials(player.name ?? "").charAt(0) || "?"
+        return (
           <Link
             key={player._id}
             href={`/players/${player._id}`}
-            className="group @container/card"
+            className="@container group block"
+            aria-label={`${player.name}, ${player.games} spill`}
           >
-            <Card className="flex flex-col h-full border rounded-xl shadow-xl transition-all hover:shadow-lg hover:scale-[1.07] aspect-[63/100] overflow-hidden">
-              <CardHeader className="flex flex-row justify-between items-center gap-3 space-y-0 pb-1 p-3 shrink-0">
-                <Avatar className="@[100px]:w-6 @[100px]:h-6 @[150px]:w-8 @[150px]:h-8 @[200px]:w-10 @[200px]:h-10">
-                  <AvatarFallback className="font-serif">
-                    {initials(player.name ?? "")}
-                  </AvatarFallback>
-                </Avatar>
-                <CardTitle className="text-xs @[150px]:text-sm @[200px]:text-base font-medium">
+            {/* A real card is 63 × 88 mm: 5 : 7. It stays light in dark mode, like paper. */}
+            <div className="relative aspect-[5/7] overflow-hidden rounded-[6cqw] border border-neutral-300 bg-[#fbfaf6] text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.12),0_6px_14px_-6px_rgba(0,0,0,0.25)] transition-all duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_2px_4px_rgba(0,0,0,0.12),0_14px_24px_-8px_rgba(0,0,0,0.35)]">
+              <Index
+                text={index}
+                suit={suit}
+                className="top-[5cqw] left-[5cqw]"
+              />
+              <Index
+                text={index}
+                suit={suit}
+                className="right-[5cqw] bottom-[5cqw] rotate-180"
+              />
+
+              {/* The framed picture, like the court on a face card */}
+              <div className="absolute inset-x-[17cqw] top-[11cqw] bottom-[33cqw] overflow-hidden border border-neutral-800 bg-white">
+                {player.mainRepresentation ? (
+                  <Image
+                    src={urlForImage(player.mainRepresentation)
+                      .width(420)
+                      .height(560)
+                      .fit("crop")
+                      .url()}
+                    alt={player.name ?? ""}
+                    fill
+                    sizes="(min-width: 1280px) 12vw, (min-width: 768px) 20vw, 40vw"
+                    className="object-cover"
+                  />
+                ) : (
+                  <Image
+                    src={FACE_CARDS[hash % FACE_CARDS.length]}
+                    alt=""
+                    fill
+                    sizes="200px"
+                    className="object-contain p-[3cqw]"
+                  />
+                )}
+              </div>
+
+              <div className="absolute inset-x-[20cqw] bottom-[6cqw] text-center font-serif">
+                <div className="line-clamp-2 text-[6.8cqw] leading-[1.1] font-semibold">
                   {player.name}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-1 p-0 relative overflow-hidden min-h-0">
-                <div className="w-1/12 shrink-0"></div>
-                <div className="grow relative overflow-hidden min-w-0 w-full h-full @[100px]:min-w-[60px] @[150px]:min-w-[90px] @[200px]:min-w-[120px] @[250px]:min-w-[150px] @[300px]:min-w-[180px] @[400px]:min-w-[240px] @[500px]:min-w-[300px] @[580px]:min-w-[360px]">
-                  {player.mainRepresentation ? (
-                    <Image
-                      src={urlForImage(player.mainRepresentation)
-                        .height(890)
-                        .width(650)
-                        .fit("fillmax")
-                        .url()}
-                      fill
-                      alt={player.name ?? ""}
-                      className="object-cover border-2 border-black"
-                      sizes="(min-width: 0px) 100cqw"
-                    />
-                  ) : (
-                    <Image
-                      src={cardFor(player._id)}
-                      fill
-                      alt=""
-                      className="object-contain dark:invert"
-                      sizes="(min-width: 0px) 100cqw"
-                    />
-                  )}
                 </div>
-                <div className="w-1/12 shrink-0"></div>
-              </CardContent>
-              <CardFooter className="flex flex-row-reverse shrink-0 items-end justify-between content-center p-3">
-                <Avatar>
-                  <AvatarFallback className="font-serif">
-                    {initials(player.name ?? "")}
-                  </AvatarFallback>
-                </Avatar>
-                <div>
-                  <span className="font-semibold"> {player.games} </span>
-                  <span className="text-sm font-medium"> spill </span>
+                <div className="mt-[1cqw] text-[4.6cqw] tracking-[0.15em] text-neutral-500 uppercase">
+                  {player.games} spill
                 </div>
-              </CardFooter>
-            </Card>
+              </div>
+            </div>
           </Link>
-        ))}
-      </div>
+        )
+      })}
     </section>
   )
 }
