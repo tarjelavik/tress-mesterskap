@@ -51,16 +51,9 @@ export default function RulesPage() {
         <div className="space-y-10">
           <Section title="Spillet">
             <p>
-              Tress er et kortspill i slekt med{" "}
-              <a
-                className="underline underline-offset-2 hover:text-foreground"
-                href="https://no.wikipedia.org/wiki/Liverpool_(kortspill)"
-              >
-                Liverpool
-              </a>
-              . Målet er å legge ned kombinasjonene runden krever før de andre,
-              og å sitte igjen med så få poeng som mulig. Lavest sum etter siste
-              runde vinner.
+              Tress er et kortspill for flere spillere. Målet er å legge ned
+              kombinasjonene runden krever før de andre, og å sitte igjen med så
+              få poeng som mulig. Lavest sum etter siste runde vinner.
             </p>
             <p>
               Et <Term>tress</Term> er tre eller flere kort med samme verdi. En{" "}
@@ -88,8 +81,7 @@ export default function RulesPage() {
 
           <Section title="Å trekke og banke">
             <p>
-              Her spilles det uten kjøp. I stedet kan{" "}
-              <Term>alle banke i bordet</Term> og trekke utenfor tur.
+              Alle kan <Term>banke i bordet</Term> og trekke utenfor tur.
             </p>
             <p>
               Man kan trekke så mange kort man vil, og får i tillegg ett kort
@@ -177,6 +169,19 @@ export default function RulesPage() {
           </Section>
         </div>
       </div>
+
+      <Section title="Lignende spill">
+        <p>
+          Liker du tress, kan du også like disse:{" "}
+          <a
+            className="underline underline-offset-2 hover:text-foreground"
+            href="https://no.wikipedia.org/wiki/Liverpool_(kortspill)"
+          >
+            Liverpool
+          </a>
+          .
+        </p>
+      </Section>
     </PageShell>
   )
 }
