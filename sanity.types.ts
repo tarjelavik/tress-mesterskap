@@ -556,30 +556,6 @@ export type AllSanitySchemaTypes =
   | SanityImageAsset
   | Geopoint;
 
-// Source: app/(frontend)/page.tsx
-// Variable: draftMatchesQuery
-// Query: *[_type == "match" && _id in path("drafts.*")] {    _id,    name,    gameStart,    results[]{      player->{_id, name, mainRepresentation},      isWinner,      score    }  }
-export type DraftMatchesQueryResult = Array<{
-  _id: string;
-  name: string | null;
-  gameStart: string | null;
-  results: Array<{
-    player: {
-      _id: string;
-      name: string | null;
-      mainRepresentation: {
-        asset?: SanityImageAssetReference;
-        media?: unknown;
-        hotspot?: SanityImageHotspot;
-        crop?: SanityImageCrop;
-        _type: "image";
-      } | null;
-    } | null;
-    isWinner: boolean | null;
-    score: Array<number> | null;
-  }> | null;
-}>;
-
 // Source: lib/api.ts
 // Variable: PLAYER_QUERY
 // Query: *[_type == "player" && _id == $id]{    _id,  name,  description,  mainRepresentation,  "games": *[_type=='match' && references(^._id)]| order(gameStart asc) {    _id,    name,    gameStart,    results[]{      player,       isWinner,      score    }  }}
@@ -997,6 +973,16 @@ export type TOURNAMENT_OPTIONS_QUERY_RESULT = Array<{
 }>;
 
 // Source: lib/api.ts
+// Variable: HOME_STATS_QUERY
+// Query: {  "matches": count(*[_type == "match"]),  "players": count(*[_type == "player" && count(*[_type == "match" && references(^._id)]) > 0]),  "tournaments": count(*[_type == "tournament"]),  "firstGame": *[_type == "match" && defined(gameStart)] | order(gameStart asc)[0].gameStart}
+export type HOME_STATS_QUERY_RESULT = {
+  matches: number;
+  players: number;
+  tournaments: number;
+  firstGame: string | null;
+};
+
+// Source: lib/api.ts
 // Variable: MATCH_YEARS_QUERY
 // Query: *[_type == "match"]{  gameStart}
 export type MATCH_YEARS_QUERY_RESULT = Array<{
@@ -1006,7 +992,6 @@ export type MATCH_YEARS_QUERY_RESULT = Array<{
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '\n  *[_type == "match" && _id in path("drafts.*")] {\n    _id,\n    name,\n    gameStart,\n    results[]{\n      player->{_id, name, mainRepresentation},\n      isWinner,\n      score\n    }\n  }': DraftMatchesQueryResult;
     '\n*[_type == "player" && _id == $id]{\n  \n  _id,\n  name,\n  description,\n  mainRepresentation,\n  "games": *[_type==\'match\' && references(^._id)]| order(gameStart asc) {\n    _id,\n    name,\n    gameStart,\n    results[]{\n      player, \n      isWinner,\n      score\n    }\n  }\n\n}': PLAYER_QUERY_RESULT;
     '\n*[_type == "player"] | order(name asc){\n  _id,\n  name,\n  mainRepresentation,\n  "games": count(*[_type==\'match\' && references(^._id)])\n}': PLAYERS_QUERY_RESULT;
     '{\n  "total": count(*[_type == "match" && gameStart < $now\n    && ($yearStart == null || (gameStart >= $yearStart && gameStart < $yearEnd))\n    && count(results[player._ref in $players]) >= count($players)\n    && ($winner == null || count(results[isWinner == true && player._ref == $winner]) > 0)\n    && ($tournament == null || $tournament in partOf[]._ref)]),\n  "items": *[_type == "match" && gameStart < $now\n    && ($yearStart == null || (gameStart >= $yearStart && gameStart < $yearEnd))\n    && count(results[player._ref in $players]) >= count($players)\n    && ($winner == null || count(results[isWinner == true && player._ref == $winner]) > 0)\n    && ($tournament == null || $tournament in partOf[]._ref)]\n    | order(gameStart desc) [$from...$to] {\n    \n  _id,\n  _type,\n  name,\n  gameStart,\n  results[]{\n    player->{_id, name, mainRepresentation},\n    isWinner,\n    score\n  },\n  description,\n  mainRepresentation\n\n  }\n}': MATCHES_PAGE_QUERY_RESULT;
@@ -1021,6 +1006,7 @@ declare global {
     '\n*[_type == "player"] | order(name desc){\n  _id,\n  name,\n  mainRepresentation,\n  "games": *[_type==\'match\' && references(^._id)] {\n    _id,\n    name,\n    gameStart,\n    results[]{\n      player,\n      isWinner,\n      score\n    }\n  }\n}': LEADERBOARD_QUERY_RESULT;
     '\n*[_type == "player"] | order(name desc){\n  _id,\n  name,\n  mainRepresentation,\n  "games": *[_type in [\'match\'] && references(^._id) && references($id)]| order(gameStart asc) {\n    _id,\n    name,\n    gameStart,\n    results[]{\n      player,\n      isWinner,\n      score\n    }\n  }\n}': PLAYERS_BY_TOURNAMENT_QUERY_RESULT;
     '\n*[_type == "tournament"] | order(gameStart desc){ _id, name }': TOURNAMENT_OPTIONS_QUERY_RESULT;
+    '{\n  "matches": count(*[_type == "match"]),\n  "players": count(*[_type == "player" && count(*[_type == "match" && references(^._id)]) > 0]),\n  "tournaments": count(*[_type == "tournament"]),\n  "firstGame": *[_type == "match" && defined(gameStart)] | order(gameStart asc)[0].gameStart\n}': HOME_STATS_QUERY_RESULT;
     '\n*[_type == "match"]{\n  gameStart\n}': MATCH_YEARS_QUERY_RESULT;
   }
 }

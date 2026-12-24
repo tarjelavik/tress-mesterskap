@@ -11,27 +11,16 @@ export default function LiveStreaming() {
   const { matches, connected: isConnected } = useLiveMatches()
 
   if (matches.length === 0) {
+    // Nothing is being played: a quiet one-liner instead of a whole card.
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex gap-2 items-center justify-between">
-            Live-strømming
-            <Badge variant="outline" className="flex pl-0">
-              {isConnected ? (
-                <DotFilledIcon className="size-8 text-green-500 animate-pulse" />
-              ) : (
-                <DotFilledIcon className="size-8 text-red-500 animate-pulse" />
-              )}
-              {isConnected ? "Tilkoblet" : "Frakoblet"}
-            </Badge>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-gray-600 dark:text-gray-400">
-            Ingen kamper er i gang. Live-spill vil vises her i realtid.
-          </p>
-        </CardContent>
-      </Card>
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <DotFilledIcon
+          className={`size-6 ${isConnected ? "text-green-500" : "text-red-500"}`}
+        />
+        {isConnected
+          ? "Ingen spill pågår akkurat nå. Nye spill dukker opp her mens de spilles."
+          : "Frakoblet fra live-oppdateringer"}
+      </div>
     )
   }
 

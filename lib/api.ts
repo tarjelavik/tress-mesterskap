@@ -170,6 +170,13 @@ export const PLAYERS_BY_TOURNAMENT_QUERY = defineQuery(`
 export const TOURNAMENT_OPTIONS_QUERY = defineQuery(`
 *[_type == "tournament"] | order(gameStart desc){ _id, name }`)
 
+export const HOME_STATS_QUERY = defineQuery(`{
+  "matches": count(*[_type == "match"]),
+  "players": count(*[_type == "player" && count(*[_type == "match" && references(^._id)]) > 0]),
+  "tournaments": count(*[_type == "tournament"]),
+  "firstGame": *[_type == "match" && defined(gameStart)] | order(gameStart asc)[0].gameStart
+}`)
+
 export const MATCH_YEARS_QUERY = defineQuery(`
 *[_type == "match"]{
   gameStart
@@ -223,6 +230,14 @@ export function getTournament(id: string, preview?: Preview) {
     query: TOURNAMENT_QUERY,
     params: { id },
     tags: [`tournament:${id}`, "tournament", "match", "cup", "player"],
+    preview,
+  })
+}
+
+export function getHomeStats(preview?: Preview) {
+  return sanityFetch({
+    query: HOME_STATS_QUERY,
+    tags: ["match", "player", "tournament"],
     preview,
   })
 }

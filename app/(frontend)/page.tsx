@@ -1,7 +1,4 @@
-import { Club, ListOrdered, SpadeIcon, TrophyIcon, Users } from "lucide-react"
-import Image from "next/image"
-import Link from "next/link"
-import { defineQuery } from "next-sanity"
+import { SpadeIcon } from "lucide-react"
 import LiveStreaming from "@/components/live-streaming"
 import {
   Breadcrumb,
@@ -9,31 +6,37 @@ import {
   BreadcrumbLink,
   BreadcrumbList,
 } from "@/components/ui/breadcrumb"
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import { urlForImage } from "@/lib/sanity.image"
-import { SanityLive, sanityFetch } from "@/sanity/lib/live"
+import {
+  getAllLeaderboard,
+  getAllMatchesForHome,
+  getHomeStats,
+} from "@/lib/api"
+import { bestGameEver, latestYear, yearStandings } from "@/lib/home"
+import ExploreTiles from "./_components/explore-tiles"
+import Hero from "./_components/hero"
+import Podium from "./_components/podium"
+import RecentMatches from "./_components/recent-matches"
+import StatsStrip from "./_components/stats-strip"
 
-const draftMatchesQuery = defineQuery(`
-  *[_type == "match" && _id in path("drafts.*")] {
-    _id,
-    name,
-    gameStart,
-    results[]{
-      player->{_id, name, mainRepresentation},
-      isWinner,
-      score
-    }
-  }`)
+/** Staggers the sections in as the page loads. */
+const reveal = (step: number) => ({
+  className:
+    "animate-in fade-in slide-in-from-bottom-3 duration-700 fill-mode-both",
+  style: { animationDelay: `${step * 90}ms` },
+})
 
 export default async function Home() {
-  await sanityFetch({ query: draftMatchesQuery })
+  const [players, stats, recentMatches] = await Promise.all([
+    getAllLeaderboard(),
+    getHomeStats(),
+    getAllMatchesForHome(),
+  ])
+  const year = latestYear(players)
+  const standings = year ? yearStandings(players, year) : []
+  const record = bestGameEver(players)
+  const since = stats.firstGame ? Number(stats.firstGame.slice(0, 4)) : null
 
   return (
     <>
@@ -56,91 +59,46 @@ export default async function Home() {
           </Breadcrumb>
         </div>
       </header>
-      <div className="flex flex-1 flex-col gap-4 p-8 pt-0 min-w-0">
-        <Card className="col-span-2 flex flex-col justify-between rounded-lg flex-shrink-0">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-              <SpadeIcon className="size-12" /> VM i tress
-            </CardTitle>
-            <CardDescription>
-              Vaksdals-mesterskapet i tress, det tar aldri slutt!
-            </CardDescription>
-          </CardHeader>
-        </Card>
-
-        <LiveStreaming />
-
-        <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
-          <Link href="/players" className="group">
-            <Card className="h-full transition-all hover:shadow-lg hover:scale-[1.02]">
-              <CardHeader>
-                <div className="flex items-center gap-3">
-                  <Users className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
-                  <CardTitle>Spillere</CardTitle>
-                </div>
-                <CardDescription>
-                  Se alle spillere og deres statistikk
-                </CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
-
-          <Link href="/matches" className="group">
-            <Card className="h-full transition-all hover:shadow-lg hover:scale-[1.02]">
-              <CardHeader>
-                <div className="flex items-center gap-3">
-                  <Club className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
-                  <CardTitle>Spill</CardTitle>
-                </div>
-                <CardDescription>Se alle spill og resultater</CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
-
-          <Link href="/leaderboard" className="group">
-            <Card className="h-full transition-all hover:shadow-lg hover:scale-[1.02]">
-              <CardHeader>
-                <div className="flex items-center gap-3">
-                  <ListOrdered className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
-                  <CardTitle>Resultatliste</CardTitle>
-                </div>
-                <CardDescription>Se resultatlisten og ranking</CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
-
-          <Link href="/tournaments" className="group">
-            <Card className="h-full transition-all hover:shadow-lg hover:scale-[1.02]">
-              <CardHeader>
-                <div className="flex items-center gap-3">
-                  <TrophyIcon className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
-                  <CardTitle>Turneringer</CardTitle>
-                </div>
-                <CardDescription>Se alle turneringer</CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
+      <div className="flex flex-1 flex-col gap-8 p-4 pt-0 md:p-8 md:pt-0 min-w-0">
+        <div {...reveal(0)}>
+          <Hero since={since} />
         </div>
 
-        <div className="flex-1 min-w-0 flex items-center justify-center bg-muted/30 rounded-lg overflow-hidden">
-          <Image
-            src={urlForImage(
-              "image-669ec6af69d5b289c7812b8cb6b5b5690cf7b166-4032x3024-jpg",
-            )
-              .height(800)
-              .width(1200)
-              .fit("max")
-              .url()}
-            alt="VM i tress"
-            width={800}
-            height={600}
-            className="object-cover w-full h-full"
-            style={{ maxHeight: "70vh" }}
-            priority
+        <div {...reveal(1)}>
+          <LiveStreaming />
+        </div>
+
+        <div {...reveal(2)}>
+          <StatsStrip
+            stats={[
+              { label: "Spill spilt", value: stats.matches },
+              { label: "Spillere", value: stats.players },
+              { label: "Turneringer", value: stats.tournaments },
+              {
+                label: "Rekordsum",
+                value: record?.total ?? "–",
+                hint: record
+                  ? `${record.player.name}, ${record.gameStart?.slice(0, 4)}`
+                  : undefined,
+              },
+            ]}
           />
         </div>
+
+        {year && (
+          <div {...reveal(3)}>
+            <Podium standings={standings} year={year} />
+          </div>
+        )}
+
+        <div {...reveal(4)}>
+          <RecentMatches matches={recentMatches.slice(0, 3)} />
+        </div>
+
+        <div {...reveal(5)}>
+          <ExploreTiles />
+        </div>
       </div>
-      <SanityLive />
     </>
   )
 }
