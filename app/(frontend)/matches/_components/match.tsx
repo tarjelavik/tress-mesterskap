@@ -1,15 +1,34 @@
 import Image from "next/image"
+import Link from "next/link"
 import FormattedDate from "@/components/date"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { urlForImage } from "@/lib/sanity.image"
 import type { MatchData } from "@/lib/types"
 import MatchTable from "./match-table"
 
-export default function Match({ match }: { match: MatchData }) {
+export default function Match({
+  match,
+  link = true,
+}: {
+  match: MatchData
+  /** Off for live games: they are unpublished drafts and have no page yet. */
+  link?: boolean
+}) {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-xl leading-snug">{match.name}</CardTitle>
+        <CardTitle className="text-xl leading-snug">
+          {link ? (
+            <Link
+              href={`/matches/${match._id}`}
+              className="hover:underline underline-offset-4"
+            >
+              {match.name}
+            </Link>
+          ) : (
+            match.name
+          )}
+        </CardTitle>
         {match.gameStart && (
           <p className="text-xs text-muted-foreground">
             <FormattedDate dateString={match.gameStart} />

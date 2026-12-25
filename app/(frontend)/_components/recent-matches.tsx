@@ -28,7 +28,7 @@ export default function RecentMatches({ matches }: { matches: MatchData[] }) {
           return (
             <Link
               key={match._id}
-              href="/matches"
+              href={`/matches/${match._id}`}
               className="space-y-4 rounded-xl border bg-card p-5 transition-colors hover:border-foreground/30"
             >
               {match.gameStart && (

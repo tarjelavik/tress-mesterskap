@@ -56,7 +56,7 @@ export default function LiveStreaming() {
                   </span>
                 )}
               </div>
-              <Match match={match} />
+              <Match match={match} link={false} />
             </div>
           ))}
         </div>

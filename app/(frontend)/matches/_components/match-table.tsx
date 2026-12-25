@@ -239,21 +239,22 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
     <div className="w-full overflow-hidden rounded-lg border">
       <Table>
         <TableHeader>
-          <TableRow className="bg-muted/40 hover:bg-muted/40">
-            <TableHead className="sticky left-0 z-10 bg-muted/40 pl-3">
+          {/* One solid colour: a translucent one would be darker where the sticky cell overlaps the row. */}
+          <TableRow className="bg-muted hover:bg-muted">
+            <TableHead className="sticky left-0 z-10 bg-muted pl-3 text-center">
               Spiller
             </TableHead>
             {Array.from({ length: MATCH_ROUNDS }, (_, index) => index + 1).map(
               (roundNumber) => (
                 <TableHead
                   key={`round-${roundNumber}`}
-                  className="px-1 text-center align-bottom"
+                  className="px-1 text-center"
                 >
                   <RoundHeader roundNumber={roundNumber} />
                 </TableHead>
               ),
             )}
-            <TableHead className="pr-3 text-right">Totalt</TableHead>
+            <TableHead className="pr-3 text-center">Totalt</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
