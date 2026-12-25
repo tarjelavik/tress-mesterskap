@@ -203,3 +203,21 @@ export function addRunningAverages(
     }
   })
 }
+
+/**
+ * How often the player finished 1st, 2nd, 3rd and so on. The last bucket collects
+ * everything from that place down, so with 6 buckets it reads "6th or worse".
+ * Games with fewer than two scored players are left out, since nobody finished
+ * ahead of or behind anyone.
+ */
+export function getPlacementCounts(
+  points: readonly GamePoint[],
+  buckets = 6,
+): number[] {
+  const counts = Array.from({ length: buckets }, () => 0)
+  for (const point of points) {
+    if (point.players < 2) continue
+    counts[Math.min(point.placement, buckets) - 1] += 1
+  }
+  return counts
+}
