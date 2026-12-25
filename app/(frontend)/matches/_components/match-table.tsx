@@ -246,18 +246,10 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
           {rows.map(({ result, scores, total, placement }) => {
             const player = result.player
             const name = player?.name || "Ukjent spiller"
-            const tint = result.isWinner
-              ? "bg-amber-50 hover:bg-amber-50 dark:bg-amber-950/20 dark:hover:bg-amber-950/20"
-              : ""
 
             return (
-              <TableRow key={player?._id} className={tint}>
-                <TableCell
-                  className={cn(
-                    "sticky left-0 z-10 bg-card py-2 pl-3",
-                    result.isWinner && "bg-amber-50 dark:bg-[#26200f]",
-                  )}
-                >
+              <TableRow key={player?._id} className="hover:bg-transparent">
+                <TableCell className="sticky left-0 z-10 bg-card py-2 pl-3">
                   <div className="flex items-center gap-3">
                     <span className="w-4 text-center text-xs tabular-nums text-muted-foreground">
                       {Math.ceil(placement)}
