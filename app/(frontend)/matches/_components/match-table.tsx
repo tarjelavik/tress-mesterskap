@@ -189,7 +189,7 @@ function ScoreCell({
       className={cn(
         "px-1 py-2 text-center",
         outlined &&
-          "shadow-[inset_0_2px_0_0_var(--win),inset_0_-2px_0_0_var(--win)]",
+          "shadow-[inset_0_1px_0_0_var(--win),inset_0_-1px_0_0_var(--win)]",
       )}
     >
       <span
@@ -260,7 +260,7 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
           {rows.map(({ result, scores, total, placement }) => {
             const player = result.player
             const name = player?.name || "Ukjent spiller"
-            // The winner is outlined in gold: a 2 px inset line on every cell, with the
+            // The winner is outlined in gold: a 1 px inset line on every cell, with the
             // first and last cell rounded, so the outline is one even rounded box.
             // (Rows can't have rounded borders, but cell shadows follow cell corners.)
             const win = Boolean(result.isWinner)
@@ -274,7 +274,7 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
                   className={cn(
                     "sticky left-0 z-10 bg-card py-2 pl-3",
                     win &&
-                      "rounded-l-lg shadow-[inset_2px_0_0_0_var(--win),inset_0_2px_0_0_var(--win),inset_0_-2px_0_0_var(--win)]",
+                      "rounded-l-lg shadow-[inset_1px_0_0_0_var(--win),inset_0_1px_0_0_var(--win),inset_0_-1px_0_0_var(--win)]",
                   )}
                 >
                   <div className="flex items-center gap-3">
@@ -324,7 +324,7 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
                   className={cn(
                     "pr-3 text-right text-base tabular-nums",
                     win
-                      ? "rounded-r-lg font-bold shadow-[inset_-2px_0_0_0_var(--win),inset_0_2px_0_0_var(--win),inset_0_-2px_0_0_var(--win)]"
+                      ? "rounded-r-lg font-bold shadow-[inset_-1px_0_0_0_var(--win),inset_0_1px_0_0_var(--win),inset_0_-1px_0_0_var(--win)]"
                       : "font-semibold",
                   )}
                 >
