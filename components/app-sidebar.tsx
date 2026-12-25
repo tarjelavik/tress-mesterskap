@@ -78,8 +78,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <div className="flex items-center justify-start p-2">
+            {/* The three-way switch is wider than the collapsed sidebar, so it
+                turns into a single button there. */}
+            <div className="flex items-center justify-start p-2 group-data-[collapsible=icon]:hidden">
               <ModeToggle mode="light-dark-system" />
+            </div>
+            <div className="hidden items-center justify-center group-data-[collapsible=icon]:flex">
+              <ModeToggle mode="icon" />
             </div>
           </SidebarMenuItem>
         </SidebarMenu>

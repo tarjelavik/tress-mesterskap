@@ -25,7 +25,7 @@ export function ModeToggle({
   mode = "light-dark",
   ...props
 }: ComponentProps<"div"> & {
-  mode?: "light-dark" | "light-dark-system"
+  mode?: "light-dark" | "light-dark-system" | "icon"
 }) {
   const { setTheme, theme, resolvedTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
@@ -38,6 +38,27 @@ export function ModeToggle({
     "inline-flex items-center rounded-full border p-1",
     className,
   )
+
+  // One small button for narrow places (the collapsed sidebar): it shows the
+  // current theme and switches to the other one. CSS picks the icon, so it
+  // is right from the first paint.
+  if (mode === "icon") {
+    return (
+      <button
+        type="button"
+        aria-label="Bytt tema"
+        className={cn(
+          "inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground",
+          className,
+        )}
+        onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+        data-theme-toggle=""
+      >
+        <Sun className="size-4 dark:hidden" />
+        <Moon className="hidden size-4 dark:block" />
+      </button>
+    )
+  }
 
   if (mode === "light-dark") {
     const value = mounted ? resolvedTheme : null
