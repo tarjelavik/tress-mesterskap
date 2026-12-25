@@ -73,3 +73,28 @@ export function PageHeaderSkeleton({
     </div>
   )
 }
+
+/** A short message centred on the page, for "not found" and error screens. */
+export function CenteredMessage({
+  title,
+  description,
+  actions,
+}: {
+  title: ReactNode
+  description: ReactNode
+  actions?: ReactNode
+}) {
+  return (
+    <div className="flex min-h-[calc(100svh-1rem)] flex-1 flex-col items-center justify-center gap-6 p-4 text-center">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+        <p className="mx-auto max-w-md text-sm text-muted-foreground">
+          {description}
+        </p>
+      </div>
+      {actions && (
+        <div className="flex flex-wrap justify-center gap-2">{actions}</div>
+      )}
+    </div>
+  )
+}

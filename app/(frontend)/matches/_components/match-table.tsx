@@ -172,12 +172,26 @@ function RoundHeader({ roundNumber }: { roundNumber: number }) {
   )
 }
 
-function ScoreCell({ score, isBest }: { score: number; isBest: boolean }) {
+function ScoreCell({
+  score,
+  isBest,
+  outlined,
+}: {
+  score: number
+  isBest: boolean
+  outlined: boolean
+}) {
   const isDiamond = score === 0
   const isHot = score >= 90
 
   return (
-    <TableCell className="px-1 py-2 text-center">
+    <TableCell
+      className={cn(
+        "px-1 py-2 text-center",
+        outlined &&
+          "shadow-[inset_0_1px_0_0_var(--win),inset_0_-1px_0_0_var(--win)]",
+      )}
+    >
       <span
         className={cn(
           "inline-flex min-w-10 items-center justify-center gap-1 rounded-md px-1.5 py-0.5 text-sm tabular-nums",
@@ -246,16 +260,21 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
           {rows.map(({ result, scores, total, placement }) => {
             const player = result.player
             const name = player?.name || "Ukjent spiller"
-            const tint = result.isWinner
-              ? "bg-amber-50 hover:bg-amber-50 dark:bg-amber-950/20 dark:hover:bg-amber-950/20"
-              : ""
+            // The winner is outlined in gold: a 1 px inset line on every cell, with the
+            // first and last cell rounded, so the outline is one even rounded box.
+            // (Rows can't have rounded borders, but cell shadows follow cell corners.)
+            const win = Boolean(result.isWinner)
+            const row = win
+              ? "border-0 [--win:#fbbf24] hover:bg-transparent dark:[--win:#f59e0b]"
+              : "hover:bg-transparent"
 
             return (
-              <TableRow key={player?._id} className={tint}>
+              <TableRow key={player?._id} className={row}>
                 <TableCell
                   className={cn(
                     "sticky left-0 z-10 bg-card py-2 pl-3",
-                    result.isWinner && "bg-amber-50 dark:bg-[#26200f]",
+                    win &&
+                      "rounded-l-lg shadow-[inset_1px_0_0_0_var(--win),inset_0_1px_0_0_var(--win),inset_0_-1px_0_0_var(--win)]",
                   )}
                 >
                   <div className="flex items-center gap-3">
@@ -298,12 +317,15 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
                     key={`${player?._id}-round-${index + 1}`}
                     score={score}
                     isBest={bestPerRound[index] === score}
+                    outlined={win}
                   />
                 ))}
                 <TableCell
                   className={cn(
                     "pr-3 text-right text-base tabular-nums",
-                    result.isWinner ? "font-bold" : "font-semibold",
+                    win
+                      ? "rounded-r-lg font-bold shadow-[inset_-1px_0_0_0_var(--win),inset_0_1px_0_0_var(--win),inset_0_-1px_0_0_var(--win)]"
+                      : "font-semibold",
                   )}
                 >
                   {total}
