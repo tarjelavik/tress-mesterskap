@@ -246,20 +246,19 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
           {rows.map(({ result, scores, total, placement }) => {
             const player = result.player
             const name = player?.name || "Ukjent spiller"
-            // One opaque colour for the whole row. The name cell is sticky, so it
-            // needs the same solid colour as the cells that scroll under it.
+            // The winner gets a gold outline instead of a fill, so the sticky name cell
+            // never has a different colour from the cells scrolling under it.
             const tint = result.isWinner
-              ? "bg-amber-100 hover:bg-amber-100 dark:bg-[#3a2e0c] dark:hover:bg-[#3a2e0c]"
+              ? "border-y-2 border-amber-400 hover:bg-transparent dark:border-amber-500"
               : "hover:bg-transparent"
 
             return (
               <TableRow key={player?._id} className={tint}>
                 <TableCell
                   className={cn(
-                    "sticky left-0 z-10 py-2 pl-3",
-                    result.isWinner
-                      ? "bg-amber-100 dark:bg-[#3a2e0c]"
-                      : "bg-card",
+                    "sticky left-0 z-10 bg-card py-2 pl-3",
+                    result.isWinner &&
+                      "shadow-[inset_4px_0_0_0_#fbbf24] dark:shadow-[inset_4px_0_0_0_#f59e0b]",
                   )}
                 >
                   <div className="flex items-center gap-3">
