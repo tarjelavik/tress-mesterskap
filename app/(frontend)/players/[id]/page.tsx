@@ -3,6 +3,7 @@ import { nb } from "date-fns/locale"
 import type { Metadata } from "next"
 import dynamic from "next/dynamic"
 import Image from "next/image"
+import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { PageShell } from "@/components/page"
 import StatCard from "@/components/stat-card"
@@ -50,6 +51,7 @@ export default async function PlayerPage({
   const { id } = await params
   const data = await getPlayer(id)
   const player = data[0]
+  if (!player) notFound()
 
   const rating = getPlayerRating(player._id, player.games)
   const average = getPlayerAverageScore(player._id, player.games)

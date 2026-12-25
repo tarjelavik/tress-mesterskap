@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { notFound } from "next/navigation"
 import Podium from "@/app/(frontend)/_components/podium"
 import { PageHeader, PageShell } from "@/components/page"
 import { getAllPlayersByYear, getMatchesByYear } from "@/lib/api"
@@ -21,6 +22,8 @@ export default async function LeaderBoardByYearPage({
     getAllPlayersByYear(year),
     getMatchesByYear(),
   ])
+  // Only years that have games are real pages.
+  if (!years.includes(year)) notFound()
   const rows = getLeaderboard(leaderboards) ?? []
   const isSeasonOver = new Date().getFullYear() > Number.parseInt(year, 10)
 

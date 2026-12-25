@@ -5,6 +5,7 @@ import { Inter } from "next/font/google"
 import { AppSidebar } from "@/components/app-sidebar"
 import { ThemeProvider } from "@/components/providers/theme-provider"
 import { SidebarInset } from "@/components/ui/sidebar"
+import { SIDEBAR_STATE_SCRIPT } from "@/lib/sidebarState"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -28,6 +29,10 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <AppSidebar collapsible="icon" variant="inset" />
+          <script
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string, no user input
+            dangerouslySetInnerHTML={{ __html: SIDEBAR_STATE_SCRIPT }}
+          />
           <SidebarInset>
             <div className="flex flex-1 flex-col">
               <div className="@container/main flex flex-1 flex-col gap-2">
