@@ -1,7 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { cn } from "@/components/lib/utils"
-import { cardForPosition } from "@/lib/cardRank"
+import { cardForPosition, pipLayout } from "@/lib/cardRank"
 import { urlForImage } from "@/lib/sanity.image"
 import type { PlayerListItem } from "@/lib/types"
 
@@ -70,6 +70,9 @@ export default function Players({
           const card = cardForPosition(positions[player._id] ?? 0)
           const suit = SUITS[card.suit]
           const art = ART[`${card.rank}${card.suit}`]
+          // A court card we have no art for (the jack of clubs) gets one big pip.
+          const pips = pipLayout(card.rank)
+          const bigPip = card.rank === "A" || pips.length === 0
           return (
             <Link
               key={player._id}
@@ -91,7 +94,13 @@ export default function Players({
                 />
 
                 {/* The framed picture, like the court on a face card */}
-                <div className="absolute inset-x-[18.5cqw] top-[13cqw] bottom-[29cqw] overflow-hidden bg-white">
+                <div
+                  className={cn(
+                    "absolute inset-x-[18.5cqw] top-[13cqw] bottom-[29cqw]",
+                    (player.mainRepresentation || art) &&
+                      "overflow-hidden bg-white",
+                  )}
+                >
                   {player.mainRepresentation ? (
                     <Image
                       src={urlForImage(player.mainRepresentation)
@@ -115,15 +124,28 @@ export default function Players({
                       className="object-fill"
                     />
                   ) : (
-                    <div
-                      className={cn(
-                        "flex size-full items-center justify-center font-serif text-[40cqw] leading-none",
-                        suit.red ? "text-red-600" : "text-neutral-900",
-                      )}
-                      aria-hidden="true"
-                    >
-                      {suit.symbol}
-                    </div>
+                    // Number cards and aces: the pips, laid out like a real deck.
+                    (pips.length > 0
+                      ? pips
+                      : [{ x: 0.5 as const, y: 0.5 }]
+                    ).map((pip) => (
+                      <span
+                        key={`${pip.x}-${pip.y}`}
+                        aria-hidden="true"
+                        className={cn(
+                          "absolute -translate-x-1/2 -translate-y-1/2 font-serif leading-none",
+                          bigPip ? "text-[58cqw]" : "text-[25cqw]",
+                          pip.y > 0.5 && "rotate-180",
+                          suit.red ? "text-red-600" : "text-neutral-900",
+                        )}
+                        style={{
+                          left: `${14 + pip.x * 72}%`,
+                          top: `${7 + pip.y * 86}%`,
+                        }}
+                      >
+                        {suit.symbol}
+                      </span>
+                    ))
                   )}
                 </div>
 
