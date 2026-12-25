@@ -239,21 +239,22 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
     <div className="w-full overflow-hidden rounded-lg border">
       <Table>
         <TableHeader>
-          <TableRow className="bg-muted/40 hover:bg-muted/40">
-            <TableHead className="sticky left-0 z-10 bg-muted/40 pl-3">
+          {/* One solid colour: a translucent one would be darker where the sticky cell overlaps the row. */}
+          <TableRow className="bg-muted hover:bg-muted">
+            <TableHead className="sticky left-0 z-10 bg-muted pl-3 text-center">
               Spiller
             </TableHead>
             {Array.from({ length: MATCH_ROUNDS }, (_, index) => index + 1).map(
               (roundNumber) => (
                 <TableHead
                   key={`round-${roundNumber}`}
-                  className="px-1 text-center align-bottom"
+                  className="px-1 text-center"
                 >
                   <RoundHeader roundNumber={roundNumber} />
                 </TableHead>
               ),
             )}
-            <TableHead className="pr-3 text-right">Totalt</TableHead>
+            <TableHead className="pr-3 text-center">Totalt</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -277,7 +278,7 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
                       "rounded-l-lg shadow-[inset_1px_0_0_0_var(--win),inset_0_1px_0_0_var(--win),inset_0_-1px_0_0_var(--win)]",
                   )}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center gap-3">
                     <span className="w-4 text-center text-xs tabular-nums text-muted-foreground">
                       {Math.ceil(placement)}
                     </span>
@@ -322,7 +323,7 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
                 ))}
                 <TableCell
                   className={cn(
-                    "pr-3 text-right text-base tabular-nums",
+                    "pr-3 text-center text-base tabular-nums",
                     win
                       ? "rounded-r-lg font-bold shadow-[inset_-1px_0_0_0_var(--win),inset_0_1px_0_0_var(--win),inset_0_-1px_0_0_var(--win)]"
                       : "font-semibold",
