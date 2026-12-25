@@ -278,7 +278,7 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
                       "rounded-l-lg shadow-[inset_1px_0_0_0_var(--win),inset_0_1px_0_0_var(--win),inset_0_-1px_0_0_var(--win)]",
                   )}
                 >
-                  <div className="flex items-center justify-center gap-3">
+                  <div className="flex items-center gap-3">
                     <span className="w-4 text-center text-xs tabular-nums text-muted-foreground">
                       {Math.ceil(placement)}
                     </span>
@@ -323,7 +323,7 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
                 ))}
                 <TableCell
                   className={cn(
-                    "pr-3 text-center text-base tabular-nums",
+                    "pr-3 text-right text-base tabular-nums",
                     win
                       ? "rounded-r-lg font-bold shadow-[inset_-1px_0_0_0_var(--win),inset_0_1px_0_0_var(--win),inset_0_-1px_0_0_var(--win)]"
                       : "font-semibold",
