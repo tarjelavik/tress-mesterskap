@@ -1,37 +1,31 @@
-import initials from "initials"
 import Image from "next/image"
 import Link from "next/link"
 import { cn } from "@/components/lib/utils"
+import { cardForPosition, pipLayout } from "@/lib/cardRank"
 import { urlForImage } from "@/lib/sanity.image"
 import type { PlayerListItem } from "@/lib/types"
 
-const FACE_CARDS = [
-  "/KH.svg",
-  "/KD.svg",
-  "/KC.svg",
-  "/KS.svg",
-  "/JD.svg",
-  "/JH.svg",
-  "/JS.svg",
-  "/QH.svg",
-  "/QC.svg",
-  "/QD.svg",
-  "/QS.svg",
-] as const
-
-const SUITS = [
-  { symbol: "♠", red: false },
-  { symbol: "♥", red: true },
-  { symbol: "♦", red: true },
-  { symbol: "♣", red: false },
-] as const
-
-/** A stable number per player, so their card never changes between renders. */
-function hashOf(id: string) {
-  let hash = 0
-  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
-  return hash
+/** Court-card art we have; the other cards get a large suit symbol instead. */
+const ART: Partial<Record<string, string>> = {
+  KS: "/KS.svg",
+  KH: "/KH.svg",
+  KD: "/KD.svg",
+  KC: "/KC.svg",
+  QS: "/QS.svg",
+  QH: "/QH.svg",
+  QD: "/QD.svg",
+  QC: "/QC.svg",
+  JS: "/JS.svg",
+  JH: "/JH.svg",
+  JD: "/JD.svg",
 }
+
+const SUITS = {
+  S: { symbol: "♠", red: false },
+  H: { symbol: "♥", red: true },
+  D: { symbol: "♦", red: true },
+  C: { symbol: "♣", red: false },
+} as const
 
 /** The rank and suit in a corner of the card. */
 function Index({
@@ -40,7 +34,7 @@ function Index({
   className,
 }: {
   text: string
-  suit: (typeof SUITS)[number]
+  suit: (typeof SUITS)[keyof typeof SUITS]
   className?: string
 }) {
   return (
@@ -57,7 +51,14 @@ function Index({
   )
 }
 
-export default function Players({ players }: { players: PlayerListItem[] }) {
+export default function Players({
+  players,
+  positions,
+}: {
+  players: PlayerListItem[]
+  /** Each player's place in the overall ranking, 0 for the best. */
+  positions: Record<string, number>
+}) {
   return (
     // Columns follow the width of this area (so the sidebar is accounted for), not the window.
     <div className="@container">
@@ -65,9 +66,13 @@ export default function Players({ players }: { players: PlayerListItem[] }) {
         {players.map((player, position) => {
           // The first rows are above the fold; lazy-loading them hurts LCP.
           const loading = position < 10 ? "eager" : "lazy"
-          const hash = hashOf(player._id)
-          const suit = SUITS[hash % SUITS.length]
-          const index = initials(player.name ?? "").charAt(0) || "?"
+          // The card is the player's place in the ranking: ace of spades for the best.
+          const card = cardForPosition(positions[player._id] ?? 0)
+          const suit = SUITS[card.suit]
+          const art = ART[`${card.rank}${card.suit}`]
+          // A court card we have no art for (the jack of clubs) gets one big pip.
+          const pips = pipLayout(card.rank)
+          const bigPip = card.rank === "A" || pips.length === 0
           return (
             <Link
               key={player._id}
@@ -78,18 +83,24 @@ export default function Players({ players }: { players: PlayerListItem[] }) {
               {/* A real card is 63 × 88 mm: 5 : 7. It stays light in dark mode, like paper. */}
               <div className="relative aspect-[5/7] overflow-hidden rounded-[6cqw] border border-neutral-300 bg-[#fbfaf6] text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.12),0_6px_14px_-6px_rgba(0,0,0,0.25)] transition-all duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_2px_4px_rgba(0,0,0,0.12),0_14px_24px_-8px_rgba(0,0,0,0.35)]">
                 <Index
-                  text={index}
+                  text={card.rank}
                   suit={suit}
                   className="top-[5cqw] left-[4.5cqw]"
                 />
                 <Index
-                  text={index}
+                  text={card.rank}
                   suit={suit}
                   className="right-[4.5cqw] bottom-[5cqw] rotate-180"
                 />
 
                 {/* The framed picture, like the court on a face card */}
-                <div className="absolute inset-x-[18.5cqw] top-[13cqw] bottom-[29cqw] overflow-hidden bg-white">
+                <div
+                  className={cn(
+                    "absolute inset-x-[18.5cqw] top-[13cqw] bottom-[29cqw]",
+                    (player.mainRepresentation || art) &&
+                      "overflow-hidden bg-white",
+                  )}
+                >
                   {player.mainRepresentation ? (
                     <Image
                       src={urlForImage(player.mainRepresentation)
@@ -103,15 +114,38 @@ export default function Players({ players }: { players: PlayerListItem[] }) {
                       sizes="(min-width: 1280px) 12vw, (min-width: 768px) 20vw, 40vw"
                       className="border border-neutral-800 object-cover"
                     />
-                  ) : (
+                  ) : art ? (
                     <Image
-                      src={FACE_CARDS[hash % FACE_CARDS.length]}
+                      src={art}
                       alt=""
                       fill
                       loading={loading}
                       sizes="200px"
                       className="object-fill"
                     />
+                  ) : (
+                    // Number cards and aces: the pips, laid out like a real deck.
+                    (pips.length > 0
+                      ? pips
+                      : [{ x: 0.5 as const, y: 0.5 }]
+                    ).map((pip) => (
+                      <span
+                        key={`${pip.x}-${pip.y}`}
+                        aria-hidden="true"
+                        className={cn(
+                          "absolute -translate-x-1/2 -translate-y-1/2 font-serif leading-none",
+                          bigPip ? "text-[60cqw]" : "text-[31cqw]",
+                          pip.y > 0.5 && "rotate-180",
+                          suit.red ? "text-red-600" : "text-neutral-900",
+                        )}
+                        style={{
+                          left: `${13 + pip.x * 74}%`,
+                          top: `${7 + pip.y * 86}%`,
+                        }}
+                      >
+                        {suit.symbol}
+                      </span>
+                    ))
                   )}
                 </div>
 

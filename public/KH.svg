@@ -29,7 +29,7 @@
 	<use transform="matrix(-0.9989179968833923, 0, 0, -0.9989179968833923, 82.40788269042969, 130.4019012451172)" width="164.8" height="260.8" style="" xlink:href="#HK3" />
 	<use width="164.8" height="260.8" transform="matrix(0.9989179968833923, 0, 0, 0.9989179968833923, -82.21380615234375, -130.11590576171875)" style="" xlink:href="#HK4" />
 	<use transform="matrix(-0.9989179968833923, 0, 0, -0.9989179968833923, 82.40788269042969, 130.4019012451172)" width="164.8" height="260.8" style="" xlink:href="#HK4" />
-	<use height="55.68" width="55.68" transform="matrix(0.9989179968833923, 0, 0, 0.9989179968833923, -89.48593139648438, -131.87400817871094)" style="" xlink:href="#SHK" />
-	<use height="55.68" width="55.68" transform="matrix(-0.9989179968833923, 0, 0, -0.9989179968833923, 89.68000030517578, 132.16000366210938)" style="" xlink:href="#SHK" />
+	<use fill="red" height="55.68" width="55.68" transform="matrix(0.9989179968833923, 0, 0, 0.9989179968833923, -89.48593139648438, -131.87400817871094)" style="" xlink:href="#SHK" />
+	<use fill="red" height="55.68" width="55.68" transform="matrix(-0.9989179968833923, 0, 0, -0.9989179968833923, 89.68000030517578, 132.16000366210938)" style="" xlink:href="#SHK" />
 	<rect width="164.622" height="260.518" x="-82.214" y="-130.116" stroke="black" fill="none" style="" />
 </svg>
