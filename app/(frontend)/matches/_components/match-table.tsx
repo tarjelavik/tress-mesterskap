@@ -246,10 +246,22 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
           {rows.map(({ result, scores, total, placement }) => {
             const player = result.player
             const name = player?.name || "Ukjent spiller"
+            // One opaque colour for the whole row. The name cell is sticky, so it
+            // needs the same solid colour as the cells that scroll under it.
+            const tint = result.isWinner
+              ? "bg-emerald-50 hover:bg-emerald-50 dark:bg-emerald-950 dark:hover:bg-emerald-950"
+              : "hover:bg-transparent"
 
             return (
-              <TableRow key={player?._id} className="hover:bg-transparent">
-                <TableCell className="sticky left-0 z-10 bg-card py-2 pl-3">
+              <TableRow key={player?._id} className={tint}>
+                <TableCell
+                  className={cn(
+                    "sticky left-0 z-10 py-2 pl-3",
+                    result.isWinner
+                      ? "bg-emerald-50 dark:bg-emerald-950"
+                      : "bg-card",
+                  )}
+                >
                   <div className="flex items-center gap-3">
                     <span className="w-4 text-center text-xs tabular-nums text-muted-foreground">
                       {Math.ceil(placement)}
