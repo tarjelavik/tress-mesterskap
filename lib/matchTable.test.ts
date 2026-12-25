@@ -1,6 +1,11 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { bestScorePerRound, rankRows } from "./matchTable.ts"
+import {
+  bestScorePerRound,
+  cumulativeScores,
+  rankRows,
+  roundWinners,
+} from "./matchTable.ts"
 
 describe("rankRows", () => {
   it("sorts by total with the lowest first and pads missing rounds", () => {
@@ -41,5 +46,22 @@ describe("bestScorePerRound", () => {
       { score: [20, 5, 0, 0, 0] },
     ])
     assert.deepEqual(bestScorePerRound(rows), [10, null, null, null, null])
+  })
+})
+
+describe("roundWinners", () => {
+  it("lists who had the lowest score in each round, ties included", () => {
+    const rows = [
+      { scores: [5, 10, 0, 0, 0] },
+      { scores: [5, 2, 0, 0, 0] },
+      { scores: [9, 2, 0, 0, 0] },
+    ]
+    assert.deepEqual(roundWinners(rows), [[0, 1], [1, 2], [], [], []])
+  })
+})
+
+describe("cumulativeScores", () => {
+  it("adds the rounds up as they are played", () => {
+    assert.deepEqual(cumulativeScores([10, 5, 0, 20, 1]), [10, 15, 15, 35, 36])
   })
 })

@@ -1,5 +1,5 @@
 import type { MatchData } from "@/lib/types"
-import Match from "./match"
+import MatchSummary from "./match-summary"
 
 export function Matches({ matches }: { matches: MatchData[] }) {
   if (matches.length === 0) {
@@ -12,7 +12,7 @@ export function Matches({ matches }: { matches: MatchData[] }) {
   return (
     <div className="grid grid-cols-1 gap-4">
       {matches.map((match) => (
-        <Match key={match._id} match={match} />
+        <MatchSummary key={match._id} match={match} />
       ))}
     </div>
   )

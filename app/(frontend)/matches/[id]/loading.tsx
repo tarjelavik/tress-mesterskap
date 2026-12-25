@@ -28,6 +28,23 @@ export default function loading() {
           ))}
         </div>
       </div>
+      <div className="space-y-3">
+        <Skeleton className="h-7 w-28" />
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+          {skeletonKeys(5).map((key) => (
+            <Skeleton key={key} className="h-[94px] w-full rounded-xl" />
+          ))}
+        </div>
+      </div>
+      <Card>
+        <CardHeader className="pb-2">
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-5 w-full max-w-md" />
+        </CardHeader>
+        <CardContent>
+          <Skeleton className="h-[300px] w-full sm:h-[380px]" />
+        </CardContent>
+      </Card>
     </PageShell>
   )
 }

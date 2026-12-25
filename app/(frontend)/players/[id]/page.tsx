@@ -3,11 +3,13 @@ import { nb } from "date-fns/locale"
 import type { Metadata } from "next"
 import dynamic from "next/dynamic"
 import Image from "next/image"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { PageShell } from "@/components/page"
 import StatCard from "@/components/stat-card"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getPlayer } from "@/lib/api"
@@ -40,6 +42,9 @@ const formatDate = (date: string | null) =>
 
 /** Fewer games than this and the round averages are mostly noise. */
 const MIN_GAMES_FOR_COMPARISON = 5
+
+/** How many of the player's latest games to list on the page. */
+const RECENT_GAMES = 10
 
 const points = (value: number) => Math.abs(Math.round(value * 10) / 10)
 
@@ -180,6 +185,60 @@ export default async function PlayerPage({
             >
               <DynamicProgressGraph games={series} />
             </Suspense>
+          </CardContent>
+        </Card>
+      )}
+
+      {series.length > 0 && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base font-semibold">Spill</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              De {Math.min(RECENT_GAMES, series.length)} siste av{" "}
+              {series.length} spill.
+            </p>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <ul className="divide-y">
+              {[...series]
+                .reverse()
+                .slice(0, RECENT_GAMES)
+                .map((game) => (
+                  <li key={game.id}>
+                    <Link
+                      href={`/matches/${game.id}`}
+                      className="flex items-center gap-3 py-3 text-sm hover:bg-muted/40"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">
+                          {game.name}
+                        </span>
+                        <span className="block text-xs text-muted-foreground">
+                          {formatDate(game.gameStart)}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                        {game.placement}. av {game.players}
+                      </span>
+                      <span className="w-12 shrink-0 text-right font-semibold tabular-nums">
+                        {game.total}
+                      </span>
+                      <span className="w-5 shrink-0 text-center">
+                        {game.isWinner && (
+                          <span role="img" aria-label="vinner">
+                            ⭐
+                          </span>
+                        )}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/matches?player=${player._id}`}>
+                Alle spill med {player.name}
+              </Link>
+            </Button>
           </CardContent>
         </Card>
       )}
