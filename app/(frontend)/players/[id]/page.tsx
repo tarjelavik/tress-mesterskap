@@ -17,6 +17,7 @@ import { getPlayerAverageScore } from "@/lib/functions"
 import {
   getBestAndWorstGame,
   getGameSeries,
+  getPlacementCounts,
   getRoundAverages,
   getRoundStrengths,
   getSeriesYears,
@@ -27,8 +28,11 @@ import { urlForImage } from "@/lib/sanity.image"
 const DynamicProgressGraph = dynamic(
   () => import("@/components/player-progress-graph"),
 )
-const DynamicRoundComparisonGraph = dynamic(
-  () => import("@/components/round-comparison-graph"),
+const DynamicRoundRadarGraph = dynamic(
+  () => import("@/components/round-radar-graph"),
+)
+const DynamicPlacementGraph = dynamic(
+  () => import("@/components/placement-graph"),
 )
 
 export const metadata: Metadata = {
@@ -64,6 +68,8 @@ export default async function PlayerPage({
   const rounds = getRoundAverages(player._id, player.games)
   const strengths = getRoundStrengths(rounds)
   const series = getGameSeries(player._id, player.games)
+  const placements = getPlacementCounts(series)
+  const hasPlacements = placements.some((count) => count > 0)
   const hasYears = getSeriesYears(series).length > 1
 
   return (
@@ -135,31 +141,49 @@ export default async function PlayerPage({
         )}
       </div>
 
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base font-semibold">
-            Resultat per runde
-          </CardTitle>
-          <p className="text-sm text-muted-foreground">
-            {strengths && rounds.games >= MIN_GAMES_FOR_COMPARISON
-              ? `Best i «${strengths.strongest.name}» (${points(strengths.strongest.difference)} bedre enn motspillerne), svakest i «${strengths.weakest.name}» (${points(strengths.weakest.difference)} ${strengths.weakest.difference > 0 ? "dårligere" : "bedre"}). Basert på ${rounds.games} kamper.`
-              : `For få kamper til å si noe om styrker og svakheter ennå (${rounds.games} av ${MIN_GAMES_FOR_COMPARISON}).`}
-          </p>
-        </CardHeader>
-        {rounds.games >= MIN_GAMES_FOR_COMPARISON && (
-          <CardContent>
-            <Suspense
-              fallback={<Skeleton className="h-[300px] w-full sm:h-[360px]" />}
-            >
-              <DynamicRoundComparisonGraph
-                playerName={player.name ?? "Spilleren"}
-                player={rounds.player}
-                field={rounds.field}
-              />
-            </Suspense>
-          </CardContent>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base font-semibold">
+              Resultat per runde
+            </CardTitle>
+            <p className="text-sm text-muted-foreground">
+              {strengths && rounds.games >= MIN_GAMES_FOR_COMPARISON
+                ? `Best i «${strengths.strongest.name}» (${points(strengths.strongest.difference)} bedre enn motspillerne), svakest i «${strengths.weakest.name}» (${points(strengths.weakest.difference)} ${strengths.weakest.difference > 0 ? "dårligere" : "bedre"}). Basert på ${rounds.games} kamper.`
+                : `For få kamper til å si noe om styrker og svakheter ennå (${rounds.games} av ${MIN_GAMES_FOR_COMPARISON}).`}
+            </p>
+          </CardHeader>
+          {rounds.games >= MIN_GAMES_FOR_COMPARISON && (
+            <CardContent>
+              <Suspense fallback={<Skeleton className="h-[320px] w-full" />}>
+                <DynamicRoundRadarGraph
+                  playerName={player.name ?? "Spilleren"}
+                  player={rounds.player}
+                  field={rounds.field}
+                />
+              </Suspense>
+            </CardContent>
+          )}
+        </Card>
+
+        {hasPlacements && (
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base font-semibold">
+                Plasseringer
+              </CardTitle>
+              <p className="text-sm text-muted-foreground">
+                Hvor ofte {player.name} kom på hver plass. Seirene er grønne.
+              </p>
+            </CardHeader>
+            <CardContent>
+              <Suspense fallback={<Skeleton className="h-[320px] w-full" />}>
+                <DynamicPlacementGraph counts={placements} />
+              </Suspense>
+            </CardContent>
+          </Card>
         )}
-      </Card>
+      </div>
 
       {series.length >= 2 && (
         <Card>

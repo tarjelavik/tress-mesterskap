@@ -5,6 +5,7 @@ import {
   filterSeriesByYear,
   getBestAndWorstGame,
   getGameSeries,
+  getPlacementCounts,
   getRoundAverages,
   getRoundStrengths,
   getSeriesYears,
@@ -154,5 +155,36 @@ describe("game series", () => {
       [10, 15],
     )
     assert.equal(filterSeriesByYear(series, null).length, 3)
+  })
+})
+
+describe("getPlacementCounts", () => {
+  const point = (placement: number, players: number) => ({
+    id: `${placement}-${players}`,
+    name: null,
+    gameStart: null,
+    total: 0,
+    placement,
+    players,
+    isWinner: placement === 1,
+  })
+
+  it("counts each place and folds the rest into the last bucket", () => {
+    const counts = getPlacementCounts(
+      [
+        point(1, 5),
+        point(1, 4),
+        point(2, 5),
+        point(7, 8),
+        point(6, 6),
+        point(9, 9),
+      ],
+      6,
+    )
+    assert.deepEqual(counts, [2, 1, 0, 0, 0, 3])
+  })
+
+  it("skips games with no one to compare against", () => {
+    assert.deepEqual(getPlacementCounts([point(1, 1)], 3), [0, 0, 0])
   })
 })

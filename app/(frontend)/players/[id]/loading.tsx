@@ -32,15 +32,19 @@ export default function loading() {
         ))}
       </div>
 
-      <Card>
-        <CardHeader className="pb-2">
-          <Skeleton className="h-6 w-40" />
-          <Skeleton className="h-5 w-full max-w-2xl" />
-        </CardHeader>
-        <CardContent>
-          <Skeleton className="h-[300px] w-full sm:h-[360px]" />
-        </CardContent>
-      </Card>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {skeletonKeys(2).map((key) => (
+          <Card key={key}>
+            <CardHeader className="pb-2">
+              <Skeleton className="h-6 w-40" />
+              <Skeleton className="h-10 w-full max-w-md" />
+            </CardHeader>
+            <CardContent>
+              <Skeleton className="h-[320px] w-full" />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
 
       <Card>
         <CardHeader className="pb-2">
