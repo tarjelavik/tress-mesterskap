@@ -50,3 +50,29 @@ export function bestScorePerRound(
     return values.every((value) => value === best) ? null : best
   })
 }
+
+/**
+ * The player(s) with the lowest score in each round, as indexes into `rows`.
+ * Everybody wins a round where all scores are equal, so that gives an empty list.
+ */
+export function roundWinners(
+  rows: readonly { scores: readonly number[] }[],
+): number[][] {
+  const best = bestScorePerRound(rows)
+  return best.map((value, round) =>
+    value === null
+      ? []
+      : rows.flatMap((row, index) =>
+          row.scores[round] === value ? [index] : [],
+        ),
+  )
+}
+
+/** Running total after each round: [10, 5, 0] becomes [10, 15, 15]. */
+export function cumulativeScores(scores: readonly number[]): number[] {
+  let total = 0
+  return scores.map((score) => {
+    total += score
+    return total
+  })
+}

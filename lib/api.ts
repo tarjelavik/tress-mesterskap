@@ -104,6 +104,15 @@ export const MATCH_QUERY = defineQuery(`
   ${matchFields}
 }`)
 
+/** One match with the tournaments it belongs to and the games before and after it. */
+export const MATCH_DETAIL_QUERY = defineQuery(`
+*[_type in ["match", "cup"] && _id == $id]{
+  ${matchFields},
+  "tournaments": partOf[]->{_id, name},
+  "previous": *[_type == "match" && gameStart < ^.gameStart] | order(gameStart desc)[0]{_id, name, gameStart},
+  "next": *[_type == "match" && gameStart > ^.gameStart && gameStart < $now] | order(gameStart asc)[0]{_id, name, gameStart}
+}`)
+
 export const TOURNAMENT_QUERY = defineQuery(`
 *[_type == "tournament" && _id == $id]{
   ${tournamentFields}
@@ -212,6 +221,15 @@ export function getMatchesPage(filters: MatchFilters, preview?: Preview) {
       to: from + PAGE_SIZE,
     },
     tags: ["match", "player"],
+    preview,
+  })
+}
+
+export function getMatchDetail(id: string, preview?: Preview) {
+  return sanityFetch({
+    query: MATCH_DETAIL_QUERY,
+    params: { id, now: `${new Date().toISOString().slice(0, 13)}:00:00Z` },
+    tags: [`match:${id}`, "match", "cup", "player", "tournament"],
     preview,
   })
 }

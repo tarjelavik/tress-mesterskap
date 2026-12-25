@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation"
-import Match from "@/app/(frontend)/matches/_components/match"
+import MatchSummary from "@/app/(frontend)/matches/_components/match-summary"
 import { PageHeader, PageShell } from "@/components/page"
 import { getTournament } from "@/lib/api"
 
@@ -20,7 +20,7 @@ export default async function TournamentPage({
       />
       <div className="grid grid-cols-1 gap-4">
         {tournament.matches.map((match) => (
-          <Match key={match._id} match={match} />
+          <MatchSummary key={match._id} match={match} />
         ))}
       </div>
     </PageShell>
