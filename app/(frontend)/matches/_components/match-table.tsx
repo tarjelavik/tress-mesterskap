@@ -249,7 +249,7 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
             // One opaque colour for the whole row. The name cell is sticky, so it
             // needs the same solid colour as the cells that scroll under it.
             const tint = result.isWinner
-              ? "bg-emerald-50 hover:bg-emerald-50 dark:bg-emerald-950 dark:hover:bg-emerald-950"
+              ? "bg-amber-100 hover:bg-amber-100 dark:bg-[#3a2e0c] dark:hover:bg-[#3a2e0c]"
               : "hover:bg-transparent"
 
             return (
@@ -258,7 +258,7 @@ export default function MatchTable({ data }: { data: MatchResult[] | null }) {
                   className={cn(
                     "sticky left-0 z-10 py-2 pl-3",
                     result.isWinner
-                      ? "bg-emerald-50 dark:bg-emerald-950"
+                      ? "bg-amber-100 dark:bg-[#3a2e0c]"
                       : "bg-card",
                   )}
                 >
