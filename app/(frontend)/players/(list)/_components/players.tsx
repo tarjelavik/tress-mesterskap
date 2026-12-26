@@ -1,6 +1,10 @@
+"use client"
+
 import Image from "next/image"
 import Link from "next/link"
+import { useMemo, useState } from "react"
 import { cn } from "@/components/lib/utils"
+import { Button } from "@/components/ui/button"
 import { cardForPosition, pipLayout } from "@/lib/cardRank"
 import { urlForImage } from "@/lib/sanity.image"
 import type { PlayerListItem } from "@/lib/types"
@@ -51,6 +55,13 @@ function Index({
   )
 }
 
+type SortKey = "ranking" | "name"
+
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: "ranking", label: "Plassering" },
+  { key: "name", label: "Navn" },
+]
+
 export default function Players({
   players,
   positions,
@@ -59,11 +70,42 @@ export default function Players({
   /** Each player's place in the overall ranking, 0 for the best. */
   positions: Record<string, number>
 }) {
+  const [sort, setSort] = useState<SortKey>("ranking")
+  const sorted = useMemo(
+    () =>
+      [...players].sort((a, b) =>
+        sort === "name"
+          ? (a.name ?? "").localeCompare(b.name ?? "", "nb")
+          : (positions[a._id] ?? 0) - (positions[b._id] ?? 0),
+      ),
+    [players, positions, sort],
+  )
+
   return (
     // Columns follow the width of this area (so the sidebar is accounted for), not the window.
-    <div className="@container">
+    <div className="@container space-y-5">
+      <fieldset className="m-0 flex min-w-0 items-center gap-3 border-0 p-0">
+        <legend className="sr-only">Sorter etter</legend>
+        <span aria-hidden="true" className="text-sm text-muted-foreground">
+          Sorter etter
+        </span>
+        <div className="inline-flex gap-1 rounded-lg bg-muted p-1">
+          {SORTS.map(({ key, label }) => (
+            <Button
+              key={key}
+              type="button"
+              size="sm"
+              variant={sort === key ? "default" : "ghost"}
+              aria-pressed={sort === key}
+              onClick={() => setSort(key)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      </fieldset>
       <section className="grid grid-cols-1 gap-5 @min-[340px]:grid-cols-2 @min-[520px]:grid-cols-3 @min-[700px]:grid-cols-4 @min-[900px]:grid-cols-5">
-        {players.map((player, position) => {
+        {sorted.map((player, position) => {
           // The first rows are above the fold; lazy-loading them hurts LCP.
           const loading = position < 10 ? "eager" : "lazy"
           // The card is the player's place in the ranking: ace of spades for the best.

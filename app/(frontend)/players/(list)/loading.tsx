@@ -6,7 +6,8 @@ export default function loading() {
   return (
     <PageShell>
       <PageHeaderSkeleton />
-      <div className="@container">
+      <div className="@container space-y-5">
+        <Skeleton className="h-10 w-64" />
         <div className="grid grid-cols-1 gap-5 @min-[340px]:grid-cols-2 @min-[520px]:grid-cols-3 @min-[700px]:grid-cols-4 @min-[900px]:grid-cols-5">
           {skeletonKeys(10).map((key) => (
             <div
