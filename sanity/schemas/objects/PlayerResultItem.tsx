@@ -103,40 +103,45 @@ export function PlayerResultItem(props: ObjectItemProps<PlayerResult>) {
     [path],
   )
 
-  const scoreTotal = scoreArray.reduce((sum, val) => sum + val, 0)
-
   return (
-    <Stack gap={3} padding={2}>
+    <Stack gap={3} padding={2} style={{ minWidth: 0, maxWidth: "100%" }}>
       {/* Default render for player reference and other fields */}
-      <Box>{props.renderDefault(props)}</Box>
+      <Box style={{ minWidth: 0 }}>{props.renderDefault(props)}</Box>
 
-      {/* Inline score editing */}
-      <Flex gap={2} align="center" wrap="wrap">
-        <Text size={1} weight="semibold" style={{ minWidth: "60px" }}>
-          Scores:
-        </Text>
-        {scoreArray
-          .map((score, index) => ({ round: index + 1, score }))
-          .map(({ round, score }) => (
-            <Box key={round} style={{ width: "60px" }}>
+      {/* Inline score editing: five equal columns that shrink with the pane,
+          so a narrow editor never forces the document pane to scroll sideways */}
+      <Stack gap={2} style={{ minWidth: 0 }}>
+        <Flex align="center" justify="space-between" gap={2}>
+          <Text size={1} weight="semibold">
+            Scores:
+          </Text>
+          <Text size={1} weight="semibold">
+            = {scoreArray.reduce((sum, val) => sum + val, 0)}
+          </Text>
+        </Flex>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
+            gap: "0.5rem",
+            minWidth: 0,
+          }}
+        >
+          {scoreArray.map((score, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: fixed five rounds
+            <div key={index} style={{ minWidth: 0 }}>
               <TextInput
                 type="number"
                 value={score.toString()}
                 onChange={(e) =>
-                  handleScoreChange(round - 1, e.currentTarget.value)
+                  handleScoreChange(index, e.currentTarget.value)
                 }
-                style={{ textAlign: "center" }}
+                style={{ textAlign: "center", minWidth: 0 }}
               />
-            </Box>
+            </div>
           ))}
-        <Text
-          size={1}
-          weight="semibold"
-          style={{ minWidth: "40px", textAlign: "right" }}
-        >
-          = {scoreTotal}
-        </Text>
-      </Flex>
+        </div>
+      </Stack>
 
       {/* Winner toggle */}
       <Flex gap={2} align="center">
