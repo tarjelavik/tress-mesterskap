@@ -234,7 +234,7 @@ export default function Players({
                         aria-hidden="true"
                         className={cn(
                           "absolute -translate-x-1/2 -translate-y-1/2 font-serif leading-none",
-                          bigPip ? "text-[60cqw]" : "text-[31cqw]",
+                          bigPip ? "text-[50cqw]" : "text-[31cqw]",
                           pip.y > 0.5 && "rotate-180",
                           suit.red ? "text-red-600" : "text-neutral-900",
                         )}
@@ -259,7 +259,7 @@ export default function Players({
                         <span className="font-bold text-neutral-900">
                           {record.wins}
                         </span>{" "}
-                        av {record.games} seire
+                        seire av {record.games}
                       </>
                     ) : (
                       "Ingen spill"
