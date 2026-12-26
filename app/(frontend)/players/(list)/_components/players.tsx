@@ -83,7 +83,7 @@ export default function Players({
 
   return (
     // Columns follow the width of this area (so the sidebar is accounted for), not the window.
-    <div className="@container space-y-5">
+    <div className="@container space-y-8">
       <fieldset className="m-0 flex min-w-0 items-center gap-3 border-0 p-0">
         <legend className="sr-only">Sorter etter</legend>
         <span aria-hidden="true" className="text-sm text-muted-foreground">
