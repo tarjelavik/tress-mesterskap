@@ -7,6 +7,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { PageShell } from "@/components/page"
+import PerfectGames from "@/components/perfect-games"
 import StatCard from "@/components/stat-card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -17,6 +18,7 @@ import { getPlayerAverageScore } from "@/lib/functions"
 import {
   getBestAndWorstGame,
   getGameSeries,
+  getPerfectGames,
   getPlacementCounts,
   getRoundAverages,
   getRoundStrengths,
@@ -68,6 +70,7 @@ export default async function PlayerPage({
   const rounds = getRoundAverages(player._id, player.games)
   const strengths = getRoundStrengths(rounds)
   const series = getGameSeries(player._id, player.games)
+  const perfectGames = getPerfectGames(player._id, player.games)
   const placements = getPlacementCounts(series)
   const hasPlacements = placements.some((count) => count > 0)
   const hasYears = getSeriesYears(series).length > 1
@@ -128,18 +131,30 @@ export default async function PlayerPage({
           value={average}
           hint="Snittsum per kamp, lavest er best"
         />
-        {extremes && (
-          <StatCard
-            title="Beste kamp"
-            value={extremes.best.total}
-            hint={
-              rating.games > 1
-                ? `${formatDate(extremes.best.gameStart)} · dårligst ${extremes.worst.total}`
-                : formatDate(extremes.best.gameStart)
-            }
-          />
-        )}
+        {extremes &&
+          (perfectGames.length > 0 ? (
+            <StatCard
+              title="Dårligste kamp"
+              value={extremes.worst.total}
+              hint={formatDate(extremes.worst.gameStart)}
+            />
+          ) : (
+            <StatCard
+              title="Beste kamp"
+              value={extremes.best.total}
+              hint={
+                rating.games > 1
+                  ? `${formatDate(extremes.best.gameStart)} · dårligst ${extremes.worst.total}`
+                  : formatDate(extremes.best.gameStart)
+              }
+            />
+          ))}
       </div>
+
+      <PerfectGames
+        games={perfectGames}
+        playerName={player.name ?? "Spilleren"}
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="min-w-0">

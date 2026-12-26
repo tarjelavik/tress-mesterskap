@@ -221,3 +221,48 @@ export function getPlacementCounts(
   }
   return counts
 }
+
+export type PerfectGame = {
+  id: string
+  name: string | null
+  gameStart: string | null
+  /** The totals of the other players, lowest first. */
+  opponentTotals: number[]
+}
+
+/**
+ * Games where the player scored zero in every round. A game only counts when
+ * all rounds are entered and someone else scored, so a game nobody has filled in yet is not mistaken for
+ * a perfect one. Newest first.
+ */
+export function getPerfectGames(
+  playerId: string,
+  games: readonly StatsGame[],
+  rounds = ROUND_NAMES.length,
+): PerfectGame[] {
+  const perfect: PerfectGame[] = []
+
+  for (const game of games) {
+    const results = (game.results ?? []).filter((r) => r.player?._ref)
+    const own = results.find((r) => r.player?._ref === playerId)
+    if (!own?.score || own.score.length < rounds || sumOf(own.score) !== 0) {
+      continue
+    }
+    const opponentTotals = results
+      .filter((r) => r !== own && r.score?.length)
+      .map((r) => sumOf(r.score ?? []))
+      .sort((a, b) => a - b)
+    if (!opponentTotals.some((total) => total > 0)) continue
+
+    perfect.push({
+      id: game._id ?? `${perfect.length}`,
+      name: game.name ?? null,
+      gameStart: game.gameStart ?? null,
+      opponentTotals,
+    })
+  }
+
+  return perfect.sort((a, b) =>
+    (b.gameStart ?? "").localeCompare(a.gameStart ?? ""),
+  )
+}
