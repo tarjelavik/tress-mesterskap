@@ -1,4 +1,5 @@
 import { ChevronRight, SpadeIcon, UsersIcon } from "lucide-react"
+import { TOP_BAR } from "@/components/top-bar"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -16,7 +17,7 @@ export default function PlayersListLayout({
 }) {
   return (
     <>
-      <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+      <header className={TOP_BAR}>
         <div className="flex items-center gap-2 px-4">
           <SidebarTrigger className="-ml-1" />
           <Separator
