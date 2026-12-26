@@ -8,6 +8,14 @@ import { Button } from "@/components/ui/button"
 import { cardForPosition, pipLayout } from "@/lib/cardRank"
 import { urlForImage } from "@/lib/sanity.image"
 import type { PlayerListItem } from "@/lib/types"
+import {
+  CARD_BOX,
+  CARD_FACE,
+  INDEX_BOTTOM,
+  INDEX_TOP,
+  NAME_BLOCK,
+  PICTURE_FRAME,
+} from "./card-layout"
 
 /** Court-card art we have; the other cards get a large suit symbol instead. */
 const ART: Partial<Record<string, string>> = {
@@ -74,52 +82,101 @@ export default function Players({
   records: Record<string, { wins: number; games: number }>
 }) {
   const [sort, setSort] = useState<SortKey>("ranking")
+  const gridEl = useRef<HTMLElement | null>(null)
   const cardEls = useRef(new Map<string, HTMLElement>())
   // Where every card was before the last change of sort (viewport coordinates).
   const before = useRef<Map<string, DOMRect> | null>(null)
 
   const changeSort = (next: SortKey) => {
     if (next === sort) return
+    // Stop a shuffle in progress, so the cards are measured where they really are.
+    for (const el of cardEls.current.values()) {
+      for (const animation of el.getAnimations()) animation.cancel()
+    }
     before.current = new Map(
       [...cardEls.current].map(([id, el]) => [id, el.getBoundingClientRect()]),
     )
     setSort(next)
   }
 
-  // Slide each card from its old place to its new one (FLIP), so the cards look
-  // reshuffled. Skipped when the visitor prefers less motion.
+  // The cards are gathered in a pile, shuffled and dealt out in the new order.
+  // Each card gets one animation, made with FLIP: the card sits in its new place
+  // and the animation starts from where it was. Skipped when the visitor
+  // prefers less motion.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per change of sort
   useLayoutEffect(() => {
     const from = before.current
     before.current = null
-    if (!from) return
+    const grid = gridEl.current
+    if (!from || !grid) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
     const height = window.innerHeight
-    let order = 0
-    for (const [id, el] of cardEls.current) {
-      const start = from.get(id)
-      if (!start) continue
-      const end = el.getBoundingClientRect()
-      const dx = start.left - end.left
-      const dy = start.top - end.top
-      // Cards that neither start nor end on screen don't need to move.
-      const onScreen = (r: DOMRect) => r.bottom > 0 && r.top < height
-      if ((!dx && !dy) || (!onScreen(start) && !onScreen(end))) continue
+    const onScreen = (r: DOMRect) => r.bottom > 0 && r.top < height
+    const moving = [...cardEls.current]
+      .flatMap(([id, el]) => {
+        const start = from.get(id)
+        const end = el.getBoundingClientRect()
+        if (!start || (!onScreen(start) && !onScreen(end))) return []
+        return [{ el, start, end }]
+      })
+      // Dealt in the new order: left to right, top to bottom.
+      .sort((a, b) => a.end.top - b.end.top || a.end.left - b.end.left)
+    if (moving.length < 2) return
+
+    // The pile sits in the middle of the part of the grid that is on screen.
+    const area = grid.getBoundingClientRect()
+    const pileX = area.left + area.width / 2
+    const pileTop = Math.max(area.top, 0)
+    const pileY = (pileTop + Math.min(area.bottom, height)) / 2
+
+    const count = moving.length
+    const wobble = (i: number, salt: number) => Math.sin(i * 12.9898 + salt) // -1..1
+    moving.forEach(({ el, start, end }, i) => {
+      const centre = (r: DOMRect) => ({
+        x: r.left + r.width / 2,
+        y: r.top + r.height / 2,
+      })
+      const to = centre(end)
+      const at = (x: number, y: number, turn: number) =>
+        `translate(${x - to.x}px, ${y - to.y}px) rotate(${turn}deg)`
+      // A little mess in the pile, and the two halves of the deck for the riffle.
+      const px = pileX + wobble(i, 1) * 8
+      const py = pileY + wobble(i, 2) * 8
+      const turn = wobble(i, 3) * 7
+      // Four stacks: the first riffle uses two of them, the last riffle the other two.
+      const stack = i % 4
+      const riffle = (stacks: [number, number], spread: number) => {
+        const side = stack === stacks[0] ? -1 : stack === stacks[1] ? 1 : 0
+        return side
+          ? at(px + side * spread, py - side * 6, turn + side * 6)
+          : at(px, py, turn)
+      }
+
+      const first = centre(start)
+      // Cards leave the pile one after the other, the best card first.
+      const leaves = 0.62 + (0.26 * i) / (count - 1)
+      const lands = leaves + 0.12
+      const ease = "cubic-bezier(0.45, 0, 0.2, 1)"
+      const z = count - i
+
       el.animate(
         [
-          { transform: `translate(${dx}px, ${dy}px) rotate(-3deg)`, zIndex: 1 },
-          { transform: "translate(0, 0) rotate(0deg)", zIndex: 1 },
-        ],
-        {
-          duration: 650,
-          delay: Math.min(order++, 12) * 25,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          fill: "backwards",
-        },
+          { offset: 0, transform: at(first.x, first.y, 0), zIndex: z },
+          { offset: 0.22, transform: at(px, py, turn), zIndex: z },
+          { offset: 0.31, transform: riffle([0, 1], 85), zIndex: z },
+          { offset: 0.4, transform: at(px, py, -turn), zIndex: z },
+          { offset: 0.49, transform: riffle([2, 3], 85), zIndex: z },
+          { offset: 0.58, transform: at(px, py, turn), zIndex: z },
+          { offset: leaves, transform: at(px, py, turn), zIndex: z },
+          { offset: lands, transform: at(to.x, to.y, 0), zIndex: z },
+          { offset: 1, transform: at(to.x, to.y, 0), zIndex: z },
+        ].map((frame) => ({ ...frame, easing: ease })),
+        { duration: 2000, fill: "backwards" },
       )
-    }
+    })
   }, [sort])
+
   const sorted = useMemo(
     () =>
       [...players].sort((a, b) =>
@@ -153,7 +210,10 @@ export default function Players({
           ))}
         </div>
       </fieldset>
-      <section className="grid grid-cols-1 gap-5 @min-[340px]:grid-cols-2 @min-[520px]:grid-cols-3 @min-[700px]:grid-cols-4 @min-[900px]:grid-cols-5">
+      <section
+        ref={gridEl}
+        className="grid grid-cols-1 gap-5 @min-[340px]:grid-cols-2 @min-[520px]:grid-cols-3 @min-[700px]:grid-cols-4 @min-[900px]:grid-cols-5"
+      >
         {sorted.map((player, position) => {
           // The first rows are above the fold; lazy-loading them hurts LCP.
           const loading = position < 10 ? "eager" : "lazy"
@@ -173,7 +233,7 @@ export default function Players({
                 else cardEls.current.delete(player._id)
               }}
               href={`/players/${player._id}`}
-              className="@container group relative mx-auto block w-full max-w-[17rem] min-[380px]:max-w-none"
+              className={CARD_BOX}
               aria-label={
                 record
                   ? `${player.name}, ${record.wins} seire på ${record.games} spill`
@@ -181,22 +241,19 @@ export default function Players({
               }
             >
               {/* A real card is 63 × 88 mm: 5 : 7. It stays light in dark mode, like paper. */}
-              <div className="relative aspect-[5/7] overflow-hidden rounded-[6cqw] border border-neutral-300 bg-[#fbfaf6] text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.12),0_6px_14px_-6px_rgba(0,0,0,0.25)] transition-all duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_2px_4px_rgba(0,0,0,0.12),0_14px_24px_-8px_rgba(0,0,0,0.35)]">
-                <Index
-                  text={card.rank}
-                  suit={suit}
-                  className="top-[5cqw] left-[4.5cqw]"
-                />
-                <Index
-                  text={card.rank}
-                  suit={suit}
-                  className="right-[4.5cqw] bottom-[5cqw] rotate-180"
-                />
+              <div
+                className={cn(
+                  CARD_FACE,
+                  "transition-all duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_2px_4px_rgba(0,0,0,0.12),0_14px_24px_-8px_rgba(0,0,0,0.35)]",
+                )}
+              >
+                <Index text={card.rank} suit={suit} className={INDEX_TOP} />
+                <Index text={card.rank} suit={suit} className={INDEX_BOTTOM} />
 
                 {/* The framed picture, like the court on a face card */}
                 <div
                   className={cn(
-                    "absolute inset-x-[18.5cqw] top-[13cqw] bottom-[29cqw]",
+                    PICTURE_FRAME,
                     (player.mainRepresentation || art) &&
                       "overflow-hidden bg-white",
                   )}
@@ -249,7 +306,7 @@ export default function Players({
                   )}
                 </div>
 
-                <div className="absolute inset-x-[21cqw] bottom-[5cqw] text-center font-serif">
+                <div className={NAME_BLOCK}>
                   <div className="line-clamp-2 text-[5.8cqw] leading-[1.1] font-semibold">
                     {player.name}
                   </div>
