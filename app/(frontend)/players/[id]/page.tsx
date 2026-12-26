@@ -141,8 +141,8 @@ export default async function PlayerPage({
         )}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card className="min-w-0">
           <CardHeader className="pb-2">
             <CardTitle className="text-base font-semibold">
               Resultat per runde
@@ -167,7 +167,7 @@ export default async function PlayerPage({
         </Card>
 
         {hasPlacements && (
-          <Card>
+          <Card className="min-w-0">
             <CardHeader className="pb-2">
               <CardTitle className="text-base font-semibold">
                 Plasseringer

@@ -218,7 +218,7 @@ export default function PlayerProgressGraph({ games }: { games: GamePoint[] }) {
           Ingen kamper å vise.
         </p>
       ) : (
-        <div className="h-[320px] w-full sm:h-[420px]">
+        <div className="relative h-[320px] w-full min-w-0 sm:h-[420px]">
           <Chart type="line" data={data} options={options} />
         </div>
       )}
