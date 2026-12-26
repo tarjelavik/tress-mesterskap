@@ -64,7 +64,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
               <Link href="/">
-                <SpadeIcon className="!size-5" />
+                <SpadeIcon className="!size-5 group-data-[collapsible=icon]:!size-4" />
                 <span className="text-base font-semibold">VM i Tress</span>
               </Link>
             </SidebarMenuButton>
