@@ -65,10 +65,13 @@ const SORTS: { key: SortKey; label: string }[] = [
 export default function Players({
   players,
   positions,
+  records,
 }: {
   players: PlayerListItem[]
   /** Each player's place in the deck (0 = ace of spades), by rating. */
   positions: Record<string, number>
+  /** Wins and games played per player, as counted for the leaderboard. */
+  records: Record<string, { wins: number; games: number }>
 }) {
   const [sort, setSort] = useState<SortKey>("ranking")
   const cardEls = useRef(new Map<string, HTMLElement>())
@@ -157,6 +160,7 @@ export default function Players({
           // The card is the player's place in the ranking: ace of spades for the best.
           const card = cardForPosition(positions[player._id] ?? 0)
           const suit = SUITS[card.suit]
+          const record = records[player._id]
           const art = ART[`${card.rank}${card.suit}`]
           // A court card we have no art for (the jack of clubs) gets one big pip.
           const pips = pipLayout(card.rank)
@@ -170,7 +174,11 @@ export default function Players({
               }}
               href={`/players/${player._id}`}
               className="@container group relative mx-auto block w-full max-w-[17rem] min-[380px]:max-w-none"
-              aria-label={`${player.name}, ${player.games} spill`}
+              aria-label={
+                record
+                  ? `${player.name}, ${record.wins} seire på ${record.games} spill`
+                  : `${player.name}, ingen spill`
+              }
             >
               {/* A real card is 63 × 88 mm: 5 : 7. It stays light in dark mode, like paper. */}
               <div className="relative aspect-[5/7] overflow-hidden rounded-[6cqw] border border-neutral-300 bg-[#fbfaf6] text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.12),0_6px_14px_-6px_rgba(0,0,0,0.25)] transition-all duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_2px_4px_rgba(0,0,0,0.12),0_14px_24px_-8px_rgba(0,0,0,0.35)]">
@@ -245,8 +253,17 @@ export default function Players({
                   <div className="line-clamp-2 text-[5.8cqw] leading-[1.1] font-semibold">
                     {player.name}
                   </div>
-                  <div className="mt-[1cqw] text-[4.2cqw] tracking-[0.15em] text-neutral-500 uppercase">
-                    {player.games} spill
+                  <div className="mt-[1.5cqw] text-[6.4cqw] leading-none text-neutral-600">
+                    {record ? (
+                      <>
+                        <span className="font-bold text-neutral-900">
+                          {record.wins}
+                        </span>{" "}
+                        av {record.games} seire
+                      </>
+                    ) : (
+                      "Ingen spill"
+                    )}
                   </div>
                 </div>
               </div>

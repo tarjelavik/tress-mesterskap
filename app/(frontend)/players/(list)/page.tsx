@@ -19,10 +19,11 @@ export default async function PlayersPage() {
 
   // Each player's card, by rating: players without games come last. Spread over
   // the whole deck, so a big gap in rating means a big gap in cards.
-  const ranked = (getLeaderboard(leaderboard) ?? []).map((row) => ({
-    id: row._id,
-    rating: row.rating,
-  }))
+  const rows = getLeaderboard(leaderboard) ?? []
+  const ranked = rows.map((row) => ({ id: row._id, rating: row.rating }))
+  const records = Object.fromEntries(
+    rows.map((row) => [row._id, { wins: row.wins, games: row.played }]),
+  )
   const rankedIds = new Set(ranked.map((row) => row.id))
   const positions = spreadOverDeck(ranked)
   let next = ranked.length > 0 ? positions[ranked[ranked.length - 1].id] + 1 : 0
@@ -35,7 +36,7 @@ export default async function PlayersPage() {
         title="Spillere"
         description={`${players.length} spillere har deltatt i VM i tress.`}
       />
-      <Players players={players} positions={positions} />
+      <Players players={players} positions={positions} records={records} />
     </PageShell>
   )
 }
