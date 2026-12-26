@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { useMemo, useState } from "react"
+import { useLayoutEffect, useMemo, useRef, useState } from "react"
 import { cn } from "@/components/lib/utils"
 import { Button } from "@/components/ui/button"
 import { cardForPosition, pipLayout } from "@/lib/cardRank"
@@ -71,6 +71,52 @@ export default function Players({
   positions: Record<string, number>
 }) {
   const [sort, setSort] = useState<SortKey>("ranking")
+  const cardEls = useRef(new Map<string, HTMLElement>())
+  // Where every card was before the last change of sort (viewport coordinates).
+  const before = useRef<Map<string, DOMRect> | null>(null)
+
+  const changeSort = (next: SortKey) => {
+    if (next === sort) return
+    before.current = new Map(
+      [...cardEls.current].map(([id, el]) => [id, el.getBoundingClientRect()]),
+    )
+    setSort(next)
+  }
+
+  // Slide each card from its old place to its new one (FLIP), so the cards look
+  // reshuffled. Skipped when the visitor prefers less motion.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per change of sort
+  useLayoutEffect(() => {
+    const from = before.current
+    before.current = null
+    if (!from) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    const height = window.innerHeight
+    let order = 0
+    for (const [id, el] of cardEls.current) {
+      const start = from.get(id)
+      if (!start) continue
+      const end = el.getBoundingClientRect()
+      const dx = start.left - end.left
+      const dy = start.top - end.top
+      // Cards that neither start nor end on screen don't need to move.
+      const onScreen = (r: DOMRect) => r.bottom > 0 && r.top < height
+      if ((!dx && !dy) || (!onScreen(start) && !onScreen(end))) continue
+      el.animate(
+        [
+          { transform: `translate(${dx}px, ${dy}px) rotate(-3deg)`, zIndex: 1 },
+          { transform: "translate(0, 0) rotate(0deg)", zIndex: 1 },
+        ],
+        {
+          duration: 650,
+          delay: Math.min(order++, 12) * 25,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          fill: "backwards",
+        },
+      )
+    }
+  }, [sort])
   const sorted = useMemo(
     () =>
       [...players].sort((a, b) =>
@@ -97,7 +143,7 @@ export default function Players({
               size="sm"
               variant={sort === key ? "default" : "ghost"}
               aria-pressed={sort === key}
-              onClick={() => setSort(key)}
+              onClick={() => changeSort(key)}
             >
               {label}
             </Button>
@@ -118,8 +164,12 @@ export default function Players({
           return (
             <Link
               key={player._id}
+              ref={(el) => {
+                if (el) cardEls.current.set(player._id, el)
+                else cardEls.current.delete(player._id)
+              }}
               href={`/players/${player._id}`}
-              className="@container group mx-auto block w-full max-w-[17rem] min-[380px]:max-w-none"
+              className="@container group relative mx-auto block w-full max-w-[17rem] min-[380px]:max-w-none"
               aria-label={`${player.name}, ${player.games} spill`}
             >
               {/* A real card is 63 × 88 mm: 5 : 7. It stays light in dark mode, like paper. */}
