@@ -144,13 +144,18 @@ export default function Players({
       const px = pileX + wobble(i, 1) * 8
       const py = pileY + wobble(i, 2) * 8
       const turn = wobble(i, 3) * 7
-      const side = i % 2 === 0 ? -1 : 1
-      const split = (spread: number) =>
-        at(px + side * spread, py - side * 6, turn + side * 6)
+      // Four stacks: the first riffle uses two of them, the last riffle the other two.
+      const stack = i % 4
+      const riffle = (stacks: [number, number], spread: number) => {
+        const side = stack === stacks[0] ? -1 : stack === stacks[1] ? 1 : 0
+        return side
+          ? at(px + side * spread, py - side * 6, turn + side * 6)
+          : at(px, py, turn)
+      }
 
       const first = centre(start)
       // Cards leave the pile one after the other, the best card first.
-      const leaves = 0.64 + (0.24 * i) / (count - 1)
+      const leaves = 0.62 + (0.26 * i) / (count - 1)
       const lands = leaves + 0.12
       const ease = "cubic-bezier(0.45, 0, 0.2, 1)"
       const z = count - i
@@ -158,16 +163,16 @@ export default function Players({
       el.animate(
         [
           { offset: 0, transform: at(first.x, first.y, 0), zIndex: z },
-          { offset: 0.26, transform: at(px, py, turn), zIndex: z },
-          { offset: 0.34, transform: split(80), zIndex: z },
-          { offset: 0.42, transform: at(px, py, -turn), zIndex: z },
-          { offset: 0.5, transform: split(60), zIndex: z },
+          { offset: 0.22, transform: at(px, py, turn), zIndex: z },
+          { offset: 0.31, transform: riffle([0, 1], 85), zIndex: z },
+          { offset: 0.4, transform: at(px, py, -turn), zIndex: z },
+          { offset: 0.49, transform: riffle([2, 3], 85), zIndex: z },
           { offset: 0.58, transform: at(px, py, turn), zIndex: z },
           { offset: leaves, transform: at(px, py, turn), zIndex: z },
           { offset: lands, transform: at(to.x, to.y, 0), zIndex: z },
           { offset: 1, transform: at(to.x, to.y, 0), zIndex: z },
         ].map((frame) => ({ ...frame, easing: ease })),
-        { duration: 2400, fill: "backwards" },
+        { duration: 2000, fill: "backwards" },
       )
     })
   }, [sort])
