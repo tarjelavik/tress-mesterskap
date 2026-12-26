@@ -214,7 +214,7 @@ describe("getPerfectGames", () => {
   it("ignores unscored, half-entered and solo games", () => {
     const games = [
       game({ me: [0, 0, 0, 0, 0], a: [0, 0, 0, 0, 0] }),
-      game({ me: [0, 0], a: [30, 0, 0, 0, 0] }),
+      game({ me: [0, 0, 0, 0], a: [30, 0, 0, 0, 0] }),
       game({ me: [0, 0, 0, 0, 0] }),
     ]
     assert.deepEqual(getPerfectGames("me", games), [])

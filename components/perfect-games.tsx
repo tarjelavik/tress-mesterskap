@@ -59,7 +59,7 @@ export default function PerfectGames({
         <div className="space-y-1">
           <p className={eyebrow}>★ Perfekt spill</p>
           <h2 className="text-2xl font-semibold tracking-tight text-balance">
-            {playerName} tok ingen tress {date(only)}
+            {playerName} fikk perfekt resultat {date(only)}
           </h2>
           <p className="text-sm text-muted-foreground">
             Null poeng i alle fem runder
@@ -87,11 +87,11 @@ export default function PerfectGames({
       <div className="space-y-1 px-5 pt-5 pb-3 sm:px-6">
         <p className={eyebrow}>★ Perfekte spill</p>
         <h2 className="text-xl font-semibold tracking-tight text-balance">
-          {playerName} har spilt {COUNT_WORDS[games.length] ?? games.length}{" "}
-          perfekte spill
+          {playerName} har fått perfekt resultat{" "}
+          {COUNT_WORDS[games.length] ?? games.length} ganger
         </h2>
         <p className="text-sm text-muted-foreground">
-          Null poeng i alle fem runder, uten å ta en eneste tress.
+          Null poeng i alle fem runder.
         </p>
       </div>
       <ul className="divide-y divide-amber-400/30 px-2 pb-2 sm:px-3">

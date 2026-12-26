@@ -131,17 +131,24 @@ export default async function PlayerPage({
           value={average}
           hint="Snittsum per kamp, lavest er best"
         />
-        {extremes && (
-          <StatCard
-            title="Beste kamp"
-            value={extremes.best.total}
-            hint={
-              rating.games > 1
-                ? `${formatDate(extremes.best.gameStart)} · dårligst ${extremes.worst.total}`
-                : formatDate(extremes.best.gameStart)
-            }
-          />
-        )}
+        {extremes &&
+          (perfectGames.length > 0 ? (
+            <StatCard
+              title="Dårligste kamp"
+              value={extremes.worst.total}
+              hint={formatDate(extremes.worst.gameStart)}
+            />
+          ) : (
+            <StatCard
+              title="Beste kamp"
+              value={extremes.best.total}
+              hint={
+                rating.games > 1
+                  ? `${formatDate(extremes.best.gameStart)} · dårligst ${extremes.worst.total}`
+                  : formatDate(extremes.best.gameStart)
+              }
+            />
+          ))}
       </div>
 
       <PerfectGames

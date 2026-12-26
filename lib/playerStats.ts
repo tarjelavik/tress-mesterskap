@@ -232,8 +232,8 @@ export type PerfectGame = {
 
 /**
  * Games where the player scored zero in every round. A game only counts when
- * all rounds are entered and someone else scored, so a game nobody has filled
- * in yet is not mistaken for a perfect one. Newest first.
+ * all rounds are entered and someone else scored, so a game nobody has filled in yet is not mistaken for
+ * a perfect one. Newest first.
  */
 export function getPerfectGames(
   playerId: string,
