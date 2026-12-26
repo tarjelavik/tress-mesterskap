@@ -1,8 +1,9 @@
 /**
- * The playing card a player gets for their place in the overall ranking: the best
- * player is the ace of spades, the next the king of spades, and so on down to the
- * two of spades. Then comes the ace of hearts, then diamonds and clubs, so the
- * suits rank like in bridge. After the last card (52 players) it starts over.
+ * The playing card a player gets for their place in the overall ranking. The deck
+ * is ordered by value, then suit: ace of spades, ace of hearts, ace of diamonds,
+ * ace of clubs, then the kings in the same order, and so on down to the two of
+ * clubs. The cards are spread over the whole deck by relative success, so the
+ * gap between two players on the list is as big as the gap in their ratings.
  */
 
 export const CARD_RANKS = [
@@ -27,16 +28,46 @@ export const CARD_SUITS = ["S", "H", "D", "C"] as const
 export type CardRank = (typeof CARD_RANKS)[number]
 export type CardSuit = (typeof CARD_SUITS)[number]
 
-/** The card for the nth best player, counting from 0. */
+/** The nth card of the deck, counting from the ace of spades (0). */
 export function cardForPosition(position: number): {
   rank: CardRank
   suit: CardSuit
 } {
   const index = ((position % 52) + 52) % 52
   return {
-    rank: CARD_RANKS[index % CARD_RANKS.length],
-    suit: CARD_SUITS[Math.floor(index / CARD_RANKS.length)],
+    rank: CARD_RANKS[Math.floor(index / CARD_SUITS.length)],
+    suit: CARD_SUITS[index % CARD_SUITS.length],
   }
+}
+
+/**
+ * Where in the deck each player lands. Takes the players best first with their
+ * rating (higher is better). The best player gets the ace of spades (0) and the
+ * weakest the last card (51), the rest in between in proportion to their rating.
+ * Players never share a card, and a player never gets a better card than someone
+ * ranked above them.
+ */
+export function spreadOverDeck(
+  ranked: readonly { id: string; rating: number }[],
+  deckSize = 52,
+): Record<string, number> {
+  const best = ranked[0]?.rating ?? 0
+  const worst = ranked[ranked.length - 1]?.rating ?? 0
+  const span = best - worst
+  const last = deckSize - 1
+  const result: Record<string, number> = {}
+  let previous = -1
+  ranked.forEach(({ id, rating }, i) => {
+    const wanted = span > 0 ? Math.round(((best - rating) / span) * last) : 0
+    // Keep the order, and leave room for everyone below.
+    const index = Math.min(
+      Math.max(wanted, previous + 1),
+      last - (ranked.length - 1 - i),
+    )
+    result[id] = Math.max(index, previous + 1)
+    previous = result[id]
+  })
+  return result
 }
 
 export type Pip = {
