@@ -1,23 +1,52 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { type CARD_RANKS, cardForPosition, pipLayout } from "./cardRank.ts"
+import {
+  type CARD_RANKS,
+  cardForPosition,
+  pipLayout,
+  spreadOverDeck,
+} from "./cardRank.ts"
 
 describe("cardForPosition", () => {
-  it("gives the best player the ace of spades and then goes down", () => {
+  it("goes through the suits for each value: ace of spades, hearts, diamonds, clubs", () => {
     assert.deepEqual(cardForPosition(0), { rank: "A", suit: "S" })
-    assert.deepEqual(cardForPosition(1), { rank: "K", suit: "S" })
-    assert.deepEqual(cardForPosition(4), { rank: "10", suit: "S" })
-    assert.deepEqual(cardForPosition(12), { rank: "2", suit: "S" })
-  })
-
-  it("moves on to hearts, diamonds and clubs", () => {
-    assert.deepEqual(cardForPosition(13), { rank: "A", suit: "H" })
-    assert.deepEqual(cardForPosition(26), { rank: "A", suit: "D" })
+    assert.deepEqual(cardForPosition(1), { rank: "A", suit: "H" })
+    assert.deepEqual(cardForPosition(2), { rank: "A", suit: "D" })
+    assert.deepEqual(cardForPosition(3), { rank: "A", suit: "C" })
+    assert.deepEqual(cardForPosition(4), { rank: "K", suit: "S" })
     assert.deepEqual(cardForPosition(51), { rank: "2", suit: "C" })
   })
 
-  it("starts over after 52 players", () => {
+  it("starts over after 52 cards", () => {
     assert.deepEqual(cardForPosition(52), { rank: "A", suit: "S" })
+  })
+})
+
+describe("spreadOverDeck", () => {
+  const rows = (ratings: number[]) =>
+    ratings.map((rating, i) => ({ id: `p${i}`, rating }))
+
+  it("puts the best on the ace of spades and the weakest on the last card", () => {
+    const result = spreadOverDeck(rows([80, 50, 20]))
+    assert.equal(result.p0, 0)
+    assert.equal(result.p1, 26)
+    assert.equal(result.p2, 51)
+  })
+
+  it("spaces players by how far apart their ratings are", () => {
+    const result = spreadOverDeck(rows([100, 98, 0]))
+    assert.ok(result.p1 - result.p0 < 3)
+    assert.ok(result.p2 - result.p1 > 40)
+  })
+
+  it("never gives two players the same card, even on equal ratings", () => {
+    const result = spreadOverDeck(rows([50, 50, 50, 50]))
+    assert.deepEqual(Object.values(result), [0, 1, 2, 3])
+  })
+
+  it("copes with one player and with none", () => {
+    assert.deepEqual(spreadOverDeck(rows([42])), { p0: 0 })
+    assert.deepEqual(spreadOverDeck([]), {})
   })
 })
 
