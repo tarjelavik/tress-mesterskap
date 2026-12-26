@@ -32,7 +32,7 @@ export default function loading() {
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {skeletonKeys(2).map((key) => (
           <Card key={key}>
             <CardHeader className="pb-2">

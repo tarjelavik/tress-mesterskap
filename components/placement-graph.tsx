@@ -80,7 +80,7 @@ export default function PlacementGraph({ counts }: { counts: number[] }) {
   }
 
   return (
-    <div className="h-[320px] w-full">
+    <div className="relative h-[320px] w-full min-w-0">
       <Bar data={data} options={options} />
     </div>
   )

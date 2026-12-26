@@ -112,7 +112,7 @@ export default function MatchRaceGraph({ series }: { series: RaceSeries[] }) {
   }
 
   return (
-    <div className="h-[300px] w-full sm:h-[380px]">
+    <div className="relative h-[300px] w-full min-w-0 sm:h-[380px]">
       <Line data={data} options={options} />
     </div>
   )
