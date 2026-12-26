@@ -5,6 +5,7 @@ import {
   filterSeriesByYear,
   getBestAndWorstGame,
   getGameSeries,
+  getPerfectGames,
   getPlacementCounts,
   getRoundAverages,
   getRoundStrengths,
@@ -186,5 +187,36 @@ describe("getPlacementCounts", () => {
 
   it("skips games with no one to compare against", () => {
     assert.deepEqual(getPlacementCounts([point(1, 1)], 3), [0, 0, 0])
+  })
+})
+
+describe("getPerfectGames", () => {
+  it("finds all-zero games, newest first, with the opponents' totals", () => {
+    const games = [
+      game(
+        { me: [0, 0, 0, 0, 0], a: [50, 0, 0, 0, 0], b: [20, 0, 0, 0, 0] },
+        { _id: "old", gameStart: "2025-01-01" },
+      ),
+      game({ me: [10, 0, 0, 0, 0], a: [0, 0, 0, 0, 0] }, { _id: "no" }),
+      game(
+        { me: [0, 0, 0, 0, 0], a: [5, 5, 0, 0, 0] },
+        { _id: "new", gameStart: "2026-01-01" },
+      ),
+    ]
+    const result = getPerfectGames("me", games)
+    assert.deepEqual(
+      result.map((g) => g.id),
+      ["new", "old"],
+    )
+    assert.deepEqual(result[1].opponentTotals, [20, 50])
+  })
+
+  it("ignores unscored, half-entered and solo games", () => {
+    const games = [
+      game({ me: [0, 0, 0, 0, 0], a: [0, 0, 0, 0, 0] }),
+      game({ me: [0, 0], a: [30, 0, 0, 0, 0] }),
+      game({ me: [0, 0, 0, 0, 0] }),
+    ]
+    assert.deepEqual(getPerfectGames("me", games), [])
   })
 })
